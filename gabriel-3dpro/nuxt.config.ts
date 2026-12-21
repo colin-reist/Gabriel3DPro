@@ -2,7 +2,8 @@
 export default defineNuxtConfig({
   modules: [
     '@nuxt/eslint',
-    '@nuxt/ui'
+    '@nuxt/ui',
+    'nuxt-auth-utils'
   ],
 
   devtools: {
@@ -22,8 +23,23 @@ export default defineNuxtConfig({
     }
   },
 
+  // Valeurs remplacées par les variables d'environnement NUXT_… (fichier .env en local)
+  runtimeConfig: {
+    databaseUrl: '',
+    uploadDir: '.data/uploads', // photos et fichiers envoyés (NUXT_UPLOAD_DIR)
+    // Envoi d'e-mails (NUXT_SMTP_HOST, NUXT_SMTP_PORT…) ; vide = e-mails écrits dans la console
+    smtp: {
+      host: '',
+      port: '465',
+      user: '',
+      pass: '',
+      from: '' // ex. « Gabriel Ferrara 3DPro <contact@gabrielferrara-3dpro.ch> »
+    }
+  },
+
+  // L'admin ne doit jamais apparaître dans Google
   routeRules: {
-    '/': { prerender: true }
+    '/admin/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } }
   },
 
   compatibilityDate: '2026-06-30',

@@ -71,6 +71,7 @@ const mobileMenu: DropdownMenuItem[] = links.map(l => ({ label: l.label, to: l.t
           size="3xl"
         >
           <UButton
+            to="/panier"
             icon="i-lucide-shopping-cart"
             color="neutral"
             variant="outline"

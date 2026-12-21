@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { materials, products } from '~/data/products'
-
 useSeoMeta({ title: 'Impression 3D en Suisse' })
 
-const featured = products.filter(p => p.featured).slice(0, 4)
+const { data: products } = await useFetch('/api/products')
+const { data: materials } = await useFetch('/api/materials')
+
+// Les 4 premiers produits dans l'ordre choisi par Gabriel
+const featured = computed(() => (products.value ?? []).filter(p => p.inStock).slice(0, 4))
 
 const steps = [
   { title: 'Choisissez', text: 'Un objet de la boutique, ou votre propre fichier (STL, STEP, 3MF…) pour une pièce sur mesure.' },

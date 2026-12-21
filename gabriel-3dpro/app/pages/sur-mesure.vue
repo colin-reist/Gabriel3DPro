@@ -1,38 +1,63 @@
 <script setup lang="ts">
-import type { FormError, FormSubmitEvent } from '@nuxt/ui'
+import type { FormSubmitEvent } from '@nuxt/ui'
+import {
+  customRequestSchema,
+  MAX_REQUEST_FILE_MB,
+  MAX_REQUEST_FILES,
+  REQUEST_FILE_EXTENSIONS,
+  REQUEST_MATERIALS
+} from '#shared/schemas/custom-request'
+import type { CustomRequestInput } from '#shared/schemas/custom-request'
 
 useSeoMeta({ title: 'Sur mesure' })
 
 const toast = useToast()
 
-const state = reactive({
+const state = reactive<CustomRequestInput>({
   name: '',
   email: '',
+  phone: '',
   description: '',
   dimensions: '',
-  material: 'Je ne sais pas',
-  file: undefined as File | undefined
+  material: 'Je ne sais pas'
+})
+const files = ref<File[]>([])
+const website = ref('') // piège à robots, invisible pour les visiteurs
+
+const accept = REQUEST_FILE_EXTENSIONS.map(ext => `.${ext}`).join(',')
+const fileError = computed(() => {
+  if (files.value.length > MAX_REQUEST_FILES) return `${MAX_REQUEST_FILES} fichiers maximum`
+  const tooBig = files.value.find(f => f.size > MAX_REQUEST_FILE_MB * 1024 * 1024)
+  return tooBig ? `« ${tooBig.name} » dépasse ${MAX_REQUEST_FILE_MB} Mo` : undefined
 })
 
-const materials = ['Je ne sais pas', 'PLA', 'PETG', 'ASA / ABS', 'TPU (souple)']
+const sending = ref(false)
+const sentTo = ref<string>()
 
-function validate(s: typeof state): FormError[] {
-  const errors: FormError[] = []
-  if (!s.name) errors.push({ name: 'name', message: 'Indiquez votre nom' })
-  if (!s.email.includes('@')) errors.push({ name: 'email', message: 'Adresse e-mail invalide' })
-  if (s.description.length < 20) errors.push({ name: 'description', message: 'Décrivez votre projet en quelques phrases (20 caractères min.)' })
-  return errors
+async function onSubmit(event: FormSubmitEvent<typeof state>) {
+  if (fileError.value) return
+  const body = new FormData()
+  for (const [key, value] of Object.entries(event.data)) body.append(key, String(value ?? ''))
+  body.append('website', website.value)
+  for (const file of files.value) body.append('files', file)
+
+  sending.value = true
+  try {
+    await $fetch('/api/custom-requests', { method: 'POST', body })
+    sentTo.value = event.data.email
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  } catch (e) {
+    const message = (e as { data?: { statusMessage?: string } }).data?.statusMessage
+    toast.add({ title: 'Envoi impossible', description: message ?? 'Réessayez dans un instant.', color: 'error' })
+  } finally {
+    sending.value = false
+  }
 }
 
-function onSubmit(event: FormSubmitEvent<typeof state>) {
-  // L'envoi réel (e-mail à Gabriel) sera branché plus tard
-  console.log(event.data)
-  toast.add({
-    title: 'Demande envoyée',
-    description: 'Gabriel vous répond avec un prix et un délai sous 48 heures ouvrables.',
-    color: 'success',
-    icon: 'i-lucide-check'
-  })
+function reset() {
+  Object.assign(state, { description: '', dimensions: '', material: 'Je ne sais pas' })
+  files.value = []
+  sentTo.value = undefined
 }
 </script>
 
@@ -46,9 +71,21 @@ function onSubmit(event: FormSubmitEvent<typeof state>) {
         Envoyez votre fichier ou décrivez votre idée. Gabriel vous fait une offre, puis le paiement se fait sur facture QR.
       </p>
 
+      <UAlert
+        v-if="sentTo"
+        color="success"
+        variant="subtle"
+        icon="i-lucide-check"
+        title="Demande envoyée"
+        :description="`Merci ! Gabriel vous répond avec un prix et un délai sous 48 heures ouvrables. Une confirmation a été envoyée à ${sentTo}.`"
+        :actions="[{ label: 'Envoyer une autre demande', color: 'success', variant: 'outline', onClick: reset }]"
+        class="mt-9"
+      />
+
       <UForm
+        v-else
+        :schema="customRequestSchema"
         :state="state"
-        :validate="validate"
         class="mt-9 flex flex-col gap-5 rounded-md border border-default bg-default p-6 sm:p-8"
         @submit="onSubmit"
       >
@@ -60,6 +97,7 @@ function onSubmit(event: FormSubmitEvent<typeof state>) {
           >
             <UInput
               v-model="state.name"
+              autocomplete="name"
               size="lg"
               class="w-full"
             />
@@ -72,11 +110,27 @@ function onSubmit(event: FormSubmitEvent<typeof state>) {
             <UInput
               v-model="state.email"
               type="email"
+              autocomplete="email"
               size="lg"
               class="w-full"
             />
           </UFormField>
         </div>
+
+        <UFormField
+          label="Téléphone"
+          name="phone"
+          hint="Facultatif"
+          description="Si vous préférez être rappelé."
+        >
+          <UInput
+            v-model="state.phone"
+            type="tel"
+            autocomplete="tel"
+            size="lg"
+            class="w-full sm:w-1/2"
+          />
+        </UFormField>
 
         <UFormField
           label="Votre projet"
@@ -93,16 +147,19 @@ function onSubmit(event: FormSubmitEvent<typeof state>) {
         </UFormField>
 
         <UFormField
-          label="Fichier 3D (facultatif)"
-          name="file"
-          description="STL, STEP ou 3MF"
+          label="Fichiers (facultatif)"
+          name="files"
+          :description="`Modèle 3D (STL, STEP, 3MF, OBJ), photo ou plan (JPG, PNG, PDF) · ${MAX_REQUEST_FILES} fichiers, ${MAX_REQUEST_FILE_MB} Mo max chacun`"
+          :error="fileError"
         >
           <UFileUpload
-            v-model="state.file"
-            accept=".stl,.step,.stp,.3mf"
-            label="Déposez votre fichier ici"
-            description="ou cliquez pour le choisir"
+            v-model="files"
+            multiple
+            :accept="accept"
+            label="Déposez vos fichiers ici"
+            description="ou cliquez pour les choisir"
             icon="i-lucide-box"
+            layout="list"
             class="min-h-36 w-full"
           />
         </UFormField>
@@ -125,17 +182,34 @@ function onSubmit(event: FormSubmitEvent<typeof state>) {
           >
             <USelect
               v-model="state.material"
-              :items="materials"
+              :items="[...REQUEST_MATERIALS]"
               size="lg"
               class="w-full"
             />
           </UFormField>
         </div>
 
+        <!-- Piège à robots : caché aux visiteurs et aux lecteurs d'écran -->
+        <div
+          class="sr-only"
+          aria-hidden="true"
+        >
+          <label for="website">Ne pas remplir</label>
+          <input
+            id="website"
+            v-model="website"
+            type="text"
+            name="website"
+            tabindex="-1"
+            autocomplete="off"
+          >
+        </div>
+
         <UButton
           type="submit"
           label="Envoyer la demande"
           size="xl"
+          :loading="sending"
           class="self-start font-display text-xl font-bold"
         />
       </UForm>

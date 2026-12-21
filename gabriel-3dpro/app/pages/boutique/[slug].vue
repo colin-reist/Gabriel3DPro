@@ -1,36 +1,45 @@
 <script setup lang="ts">
-import { products } from '~/data/products'
-
 const route = useRoute()
 const cart = useCart()
+const slug = route.params.slug as string
 
-const product = products.find(p => p.slug === route.params.slug)
+const { data, error } = await useFetch(`/api/products/${slug}`)
 
-if (!product) {
+if (error.value || !data.value) {
   throw createError({ statusCode: 404, statusMessage: 'Produit introuvable', fatal: true })
 }
+const product = data.value
+
+const { data: allProducts } = await useFetch('/api/products', { default: () => [] })
 
 useSeoMeta({ title: product.name, description: product.description })
 
 const color = ref(product.colors.find(c => c.available) ?? product.colors[0]!)
 const quantity = ref(1)
+
+// Vue affichée : une photo (index) ou l'aperçu 3D ; la photo principale d'abord s'il y en a
+// La vue 3D n'apparaît que si Gabriel a fourni le vrai fichier STL du produit
+const has3d = !!product.model
+const view = ref<number | '3d'>(product.images.length || !has3d ? 0 : '3d')
+const currentImage = computed(() => view.value === '3d' ? undefined : product.images[view.value])
 const added = ref(0)
 
-// Rendu 3D selon la finition du produit
-const finish = product.finish.includes('lissée') ? 'lissee' : product.finish.includes('sablée') ? 'sablee' : 'standard'
-
 const unavailable = computed(() => product.colors.filter(c => !c.available).map(c => c.name))
-const others = products.filter(p => p.slug !== product.slug).slice(0, 3)
+const others = computed(() => allProducts.value.filter(p => p.slug !== product.slug).slice(0, 3))
 
 function selectColor(c: typeof color.value) {
   if (!c.available) return
   color.value = c
   added.value = 0
+  // Les photos ne montrent qu'un coloris : on passe sur la vue 3D pour voir celui choisi
+  if (has3d) view.value = '3d'
 }
 
+const cartFull = ref(false)
+
 function addToCart() {
-  cart.add(quantity.value)
-  added.value = quantity.value
+  cartFull.value = !cart.add(product.slug, color.value?.name ?? null, quantity.value)
+  added.value = cartFull.value ? 0 : quantity.value
 }
 </script>
 
@@ -49,22 +58,78 @@ function addToCart() {
     />
 
     <div class="flex flex-wrap items-start gap-14">
-      <!-- Pièce en 3D : s'imprime puis se fait tourner, dans le coloris choisi -->
+      <!-- Galerie : photos de Gabriel + aperçu 3D qu'on fait tourner, dans le coloris choisi -->
       <div class="min-w-0 flex-[1_1_480px]">
+        <img
+          v-if="currentImage"
+          :src="currentImage.src"
+          :alt="`${product.name}, photo principale`"
+          class="aspect-square w-full rounded-md bg-elevated object-cover"
+        >
+        <div
+          v-else-if="!has3d"
+          class="print-layers flex aspect-square w-full items-center justify-center rounded-md bg-elevated text-muted"
+        >
+          Photo à venir
+        </div>
         <PrintedModel
+          v-else
           :shape="product.shape"
           :src="product.model"
           :color="color.hex"
-          :finish="finish"
+          :finish="product.finishKey"
           :label="`${product.name} en 3D, coloris ${color.name}`"
           class="aspect-square w-full rounded-md bg-elevated"
         />
-        <p class="mt-2.5 flex items-center gap-2 text-sm text-muted">
+
+        <div
+          v-if="product.images.length + (has3d ? 1 : 0) > 1"
+          class="mt-3 flex flex-wrap gap-2.5"
+          role="group"
+          aria-label="Choisir la vue"
+        >
+          <button
+            v-for="(image, i) in product.images"
+            :key="image.src"
+            type="button"
+            :aria-label="`Photo ${i + 1}`"
+            :aria-pressed="view === i"
+            class="size-21 overflow-hidden rounded-sm border-2 bg-elevated"
+            :class="view === i ? 'border-primary' : 'border-transparent'"
+            @click="view = i"
+          >
+            <img
+              :src="image.thumb"
+              alt=""
+              class="size-full object-cover"
+            >
+          </button>
+          <button
+            v-if="has3d"
+            type="button"
+            aria-label="Vue 3D"
+            :aria-pressed="view === '3d'"
+            class="flex size-21 flex-col items-center justify-center gap-1 rounded-sm border-2 bg-inverted text-xs font-semibold text-inverted"
+            :class="view === '3d' ? 'border-primary' : 'border-transparent'"
+            @click="view = '3d'"
+          >
+            <UIcon
+              name="i-lucide-rotate-3d"
+              class="size-6 text-primary"
+            />
+            Vue 3D
+          </button>
+        </div>
+
+        <p
+          v-if="view === '3d'"
+          class="mt-2.5 flex items-center gap-2 text-sm text-muted"
+        >
           <UIcon
             name="i-lucide-rotate-3d"
             class="size-4"
           />
-          Glissez pour faire tourner la pièce. Aperçu indicatif, les photos réelles suivront.
+          Glissez pour faire tourner la pièce.
         </p>
       </div>
 
@@ -84,7 +149,7 @@ function addToCart() {
           {{ product.name }}
         </h1>
         <p class="mt-1.5 text-muted">
-          {{ product.material }}, {{ product.finish }}
+          {{ [product.material, product.finish].filter(Boolean).join(", ") }}
         </p>
         <p class="mt-4 font-display text-[38px]/none font-bold">
           {{ formatPrice(product.price) }}
@@ -159,6 +224,17 @@ function addToCart() {
             variant="subtle"
             icon="i-lucide-check"
             :title="`${added} × ${product.name} (${color.name}) ajouté au panier.`"
+            :actions="[{ label: 'Voir le panier', to: '/panier', color: 'success', variant: 'outline' }]"
+            orientation="horizontal"
+            class="mt-3.5"
+          />
+          <UAlert
+            v-if="cartFull"
+            role="status"
+            color="warning"
+            variant="subtle"
+            icon="i-lucide-circle-alert"
+            title="Votre panier est plein (30 articles différents). Passez commande ou retirez un article."
             class="mt-3.5"
           />
         </div>

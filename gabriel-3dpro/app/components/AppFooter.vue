@@ -31,12 +31,15 @@
         <p class="mb-2 font-semibold text-inverted">
           Infos
         </p>
-        <!-- Pages à créer quand Gabriel aura fourni ses CGV -->
+        <!-- Autres pages à créer quand Gabriel aura fourni les textes -->
         <p>
           <span>Livraison et retrait</span>
         </p>
         <p>
-          <span>CGV</span> ·
+          <NuxtLink
+            to="/cgv"
+            class="hover:text-inverted hover:underline"
+          >CGV</NuxtLink> ·
           <span>Mentions légales</span>
         </p>
         <p>

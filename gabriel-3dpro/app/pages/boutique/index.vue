@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { materialFilters, products } from '~/data/products'
-
 useSeoMeta({ title: 'Boutique' })
+
+const { data: products } = await useFetch('/api/products', { default: () => [] })
+
+// Filtres de matériau construits à partir des produits réellement en vente
+const materialFilters = computed(() => [...new Set(products.value.map(p => p.material).filter(Boolean))])
 
 const search = ref('')
 const material = ref<string | null>(null)
@@ -9,7 +12,7 @@ const onlyInStock = ref(false)
 
 const filtered = computed(() => {
   const query = search.value.trim().toLowerCase()
-  return products.filter(p =>
+  return products.value.filter(p =>
     (!query || p.name.toLowerCase().includes(query))
     && (!material.value || p.material === material.value)
     && (!onlyInStock.value || p.inStock)

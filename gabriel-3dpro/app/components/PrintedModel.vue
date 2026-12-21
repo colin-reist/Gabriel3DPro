@@ -3,9 +3,7 @@
 // puis on peut la faire tourner à la souris (ou au doigt).
 // Tant qu'on n'a pas les vrais fichiers STL, la pièce est générée à partir d'une forme simple.
 import type { BufferGeometry, Material } from 'three'
-import type { ModelShape } from '~/data/products'
-
-type Finish = 'standard' | 'lissee' | 'sablee'
+import type { Finish, ModelShape } from '#shared/types/catalog'
 
 const props = withDefaults(defineProps<{
   shape?: ModelShape
@@ -14,7 +12,7 @@ const props = withDefaults(defineProps<{
   print?: boolean // animation d'impression au premier affichage
   autoRotate?: boolean
   interactive?: boolean
-  src?: string // fichier .stl (plus tard)
+  src?: string // fichier .stl envoyé depuis l'admin
   label?: string
 }>(), {
   shape: 'vase',
@@ -198,15 +196,19 @@ async function init(el: HTMLDivElement) {
   const layers = Math.round(height / LAYER_HEIGHT)
   const start = performance.now()
   let frame = 0
+  // Indépendant du plan de coupe : la dernière couche peut dépasser la hauteur de la pièce,
+  // et la buse doit quand même disparaître à la fin
+  let printing = clip.constant < height
 
   const loop = (now: number) => {
     frame = requestAnimationFrame(loop)
 
-    if (clip.constant < height) {
+    if (printing) {
       const progress = Math.min((now - start) / 1000 / PRINT_DURATION, 1)
       const layer = Math.floor(progress * layers) // avance couche par couche
       const h = (layer + 1) * LAYER_HEIGHT
       clip.constant = progress >= 1 ? height + 1 : h
+      printing = progress < 1
 
       const angle = now / 90 // la buse fait le tour de la couche
       const r = radiusAt(Math.min(h / height, 1))
