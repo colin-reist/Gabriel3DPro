@@ -41,10 +41,7 @@ async function onSubmit(event: FormSubmitEvent<z.output<typeof loginSchema>>) {
   <div class="flex min-h-screen items-center justify-center bg-inverted p-4">
     <div class="w-full max-w-sm">
       <div class="mb-6 flex items-center justify-center gap-2 text-inverted">
-        <UIcon
-          name="i-lucide-box"
-          class="size-7 text-primary"
-        />
+        <AppLogo class="w-11 text-inverted" />
         <span class="font-display text-2xl font-extrabold">Admin 3DPro</span>
       </div>
 

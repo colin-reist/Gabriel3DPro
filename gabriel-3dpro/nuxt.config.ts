@@ -57,7 +57,8 @@ export default defineNuxtConfig({
   fonts: {
     families: [
       { name: 'Barlow', weights: [400, 500, 600] },
-      { name: 'Barlow Condensed', weights: [600, 700, 800] }
+      { name: 'Barlow Condensed', weights: [600, 700, 800] },
+      { name: 'Roboto', weights: [400, 500, 700] } // thème Material Design 3
     ]
   }
 })

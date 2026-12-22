@@ -43,10 +43,9 @@ async function logout() {
           to="/admin/produits"
           class="flex items-center gap-2 font-display text-lg font-extrabold text-highlighted"
         >
-          <UIcon
-            name="i-lucide-box"
-            class="size-6 shrink-0 text-primary"
-          />
+          <span class="flex size-8 shrink-0 items-center justify-center rounded-sm bg-inverted">
+            <AppLogo class="w-6 text-inverted" />
+          </span>
           <span v-if="!collapsed">Admin 3DPro</span>
         </NuxtLink>
       </template>

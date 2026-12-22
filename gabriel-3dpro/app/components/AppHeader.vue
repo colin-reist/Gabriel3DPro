@@ -28,12 +28,8 @@ const mobileMenu: DropdownMenuItem[] = links.map(l => ({ label: l.label, to: l.t
         to="/"
         class="flex shrink-0 items-center gap-3 text-highlighted"
       >
-        <!-- Remplacer par le logo actuel de Gabriel (public/logo.png) -->
         <span class="flex size-12 items-center justify-center rounded-md bg-inverted">
-          <UIcon
-            name="i-lucide-box"
-            class="size-7 text-primary"
-          />
+          <AppLogo class="w-9 text-inverted" />
         </span>
         <span class="font-display text-xl/none font-extrabold sm:text-[22px]/none">
           Gabriel Ferrara

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "@nuxt/ui";
+@import "./themes/material.css";
 
 @theme static {
   --font-sans: 'Barlow', sans-serif;

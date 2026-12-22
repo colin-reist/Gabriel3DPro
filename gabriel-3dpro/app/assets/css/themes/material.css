@@ -1,0 +1,62 @@
+/*
+  Thème « Material Design 3 », activé par <html data-theme="material">.
+  Formes, typographie et composants de Material 3, avec les couleurs du thème Atelier
+  (graphite et bronze, définies dans main.css) : ici on ne change que ce qui diffère.
+*/
+
+@layer theme {
+  :root[data-theme='material'] {
+    --font-sans: 'Roboto', sans-serif;
+    --font-display: 'Roboto', sans-serif;
+
+    /* Formes M3 : petit 8 px, moyen 12 px (cartes), grand 16 px, très grand 28 px */
+    --ui-radius: 0.5rem;
+  }
+}
+
+@layer base {
+  /* Corps de texte M3 (body large) */
+  [data-theme='material'] body {
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: 0.01em;
+  }
+
+  /* Échelle typographique M3 : titres en graisse normale, pas en condensé gras */
+  [data-theme='material'] :is(h1, h2, h3) {
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
+}
+
+/*
+  Réglages de composants, hors couche pour passer devant les utilitaires.
+  Nuxt UI garde ses composants : on ne change que leur forme.
+*/
+
+/* Boutons : forme pleine (pilule), libellé en graisse moyenne */
+[data-theme='material'] :is(a, button)[data-slot='base']:not([role='combobox']) {
+  border-radius: 9999px;
+}
+
+[data-theme='material'] .font-display:is(a, button, [data-slot='base']) {
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+/* Champs de saisie et listes déroulantes : petit arrondi (champ « outlined ») */
+[data-theme='material'] :is(input, textarea)[data-slot='base'],
+[data-theme='material'] [role='combobox'][data-slot='base'] {
+  border-radius: 4px;
+}
+
+/* Titres de produit et de section en condensé gras dans Atelier : graisse moyenne ici */
+[data-theme='material'] .font-display:not(:is(h1, h2, h3)) {
+  font-weight: 500;
+}
+
+/* Barre du haut (« top app bar ») : sans trait de séparation */
+[data-theme='material'] header.border-b {
+  border-color: transparent;
+}
