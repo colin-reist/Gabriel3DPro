@@ -140,3 +140,6 @@ dist
 # Base locale et photos envoyées depuis l admin (jamais dans Git)
 .data
 .output
+
+# Modèle des variables d'environnement, sans secret : à versionner
+!.env.example

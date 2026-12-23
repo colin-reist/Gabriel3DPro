@@ -34,6 +34,11 @@ export default defineNuxtConfig({
       user: '',
       pass: '',
       from: '' // ex. « Gabriel Ferrara 3DPro <contact@gabrielferrara-3dpro.ch> »
+    },
+    // Site protégé par mot de passe (version dev en ligne) ; vide = site ouvert
+    siteAccess: {
+      user: 'gabriel', // NUXT_SITE_ACCESS_USER
+      password: '' // NUXT_SITE_ACCESS_PASSWORD
     }
   },
 
