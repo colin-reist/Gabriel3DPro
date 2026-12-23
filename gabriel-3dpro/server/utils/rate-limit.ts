@@ -1,16 +1,30 @@
 import type { H3Event } from 'h3'
 
-/** Anti-spam : `max` envois par heure et par adresse IP, comptés en mémoire */
-export function createRateLimiter(max: number, message: string) {
-  const windowMs = 60 * 60 * 1000
-  const recent = new Map<string, number[]>()
+const WINDOW_MS = 60 * 60 * 1000
 
-  return (event: H3Event) => {
-    const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'inconnue'
-    const now = Date.now()
-    const times = (recent.get(ip) ?? []).filter(t => now - t < windowMs)
-    if (times.length >= max) throw createError({ status: 429, statusMessage: message })
-    times.push(now)
-    recent.set(ip, times)
+/**
+ * Anti-abus, compté en mémoire sur une heure : `perIp` envois par visiteur et `overall` pour tout le site.
+ * Le plafond global évite que le site serve à envoyer des e-mails en masse, même depuis beaucoup d'adresses.
+ */
+export function createRateLimiter({ perIp, overall, message }: { perIp: number, overall: number, message: string }) {
+  let hits: { ip: string, time: number }[] = []
+
+  /** Refuse la requête si une limite est atteinte, sans rien compter */
+  function check(event: H3Event) {
+    const oldest = Date.now() - WINDOW_MS
+    hits = hits.filter(h => h.time > oldest)
+    const ip = clientIp(event)
+    if (hits.length >= overall || hits.filter(h => h.ip === ip).length >= perIp) {
+      throw createError({ status: 429, statusMessage: message })
+    }
+    return ip
   }
+
+  /** Vérifie puis compte cet envoi */
+  function hit(event: H3Event) {
+    const ip = check(event) // avant le push : check() remplace la liste
+    hits.push({ ip, time: Date.now() })
+  }
+
+  return { check, hit }
 }

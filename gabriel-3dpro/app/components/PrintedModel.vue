@@ -45,7 +45,10 @@ const DEFAULT_COLOR = '#F2F0EB'
 const LAYER_HEIGHT = 0.03
 const PRINT_DURATION = 3.5 // secondes
 
+const emit = defineEmits<{ failed: [] }>()
+
 const container = ref<HTMLDivElement>()
+const state = ref<'loading' | 'ready' | 'error'>(props.src ? 'loading' : 'ready')
 let dispose: (() => void) | undefined
 let setColor: ((hex?: string) => void) | undefined
 
@@ -59,7 +62,12 @@ onMounted(() => {
   const observer = new IntersectionObserver((entries) => {
     if (entries.some(e => e.isIntersecting)) {
       observer.disconnect()
-      init(el)
+      init(el).then(() => state.value = 'ready').catch((error) => {
+        if (!container.value) return
+        console.error('[3D]', error)
+        state.value = 'error'
+        emit('failed')
+      })
     }
   }, { rootMargin: '100px' })
   observer.observe(el)
@@ -129,7 +137,6 @@ async function init(el: HTMLDivElement) {
   renderer.localClippingEnabled = true
   el.appendChild(renderer.domElement)
   renderer.domElement.style.display = 'block'
-  renderer.domElement.style.touchAction = props.interactive ? 'none' : 'auto'
 
   scene.add(new THREE.HemisphereLight(0xFFFFFF, 0x555C65, 1.6))
   const sun = new THREE.DirectionalLight(0xFFFFFF, 2.2)
@@ -198,6 +205,9 @@ async function init(el: HTMLDivElement) {
 
   const controls = new OrbitControls(camera, renderer.domElement)
   controls.target.copy(target)
+  // OrbitControls bloque le défilement au doigt : on garde le glissement horizontal pour tourner,
+  // le vertical fait défiler la page
+  renderer.domElement.style.touchAction = props.interactive ? 'pan-y' : 'auto'
   controls.enableZoom = false
   controls.enablePan = false
   controls.enabled = props.interactive
@@ -268,8 +278,22 @@ async function init(el: HTMLDivElement) {
 <template>
   <div
     ref="container"
-    role="img"
-    :aria-label="label"
-    :class="interactive ? 'cursor-grab active:cursor-grabbing' : ''"
-  />
+    :role="state === 'error' ? undefined : 'img'"
+    :aria-label="state === 'error' ? undefined : label"
+    :aria-busy="state === 'loading'"
+    class="relative"
+    :class="interactive && state === 'ready' ? 'cursor-grab active:cursor-grabbing' : ''"
+  >
+    <p
+      v-if="state !== 'ready'"
+      class="absolute inset-0 flex items-center justify-center gap-2 p-4 text-center text-sm text-muted"
+    >
+      <UIcon
+        :name="state === 'loading' ? 'i-lucide-loader-circle' : 'i-lucide-box'"
+        class="size-5 shrink-0"
+        :class="state === 'loading' ? 'motion-safe:animate-spin' : ''"
+      />
+      {{ state === 'loading' ? 'Chargement de la vue 3D…' : 'La vue 3D n\'est pas disponible.' }}
+    </p>
+  </div>
 </template>

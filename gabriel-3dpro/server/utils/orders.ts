@@ -12,7 +12,30 @@ const { shopOrders, shopOrderItems } = schema
 
 const toCents = (chf: number) => Math.round(chf * 100)
 
-export const checkOrderRateLimit = createRateLimiter(10, 'Trop de commandes envoyées. Réessayez dans une heure ou écrivez directement à Gabriel.')
+export const orderLimiter = createRateLimiter({
+  perIp: 10,
+  overall: 60,
+  message: 'Trop de commandes envoyées. Réessayez dans une heure ou écrivez directement à Gabriel.'
+})
+
+// Commandes récentes par identifiant de formulaire : un double clic ou un nouvel essai
+// après une coupure renvoie la même commande au lieu d'en créer une deuxième.
+// Gardé en mémoire : le site tourne dans un seul processus.
+const recentOrders = new Map<string, { order: Promise<number>, time: number }>()
+
+export async function createOrderOnce(requestId: string, create: () => Promise<number>) {
+  const oldest = Date.now() - 60 * 60 * 1000
+  for (const [key, value] of recentOrders) if (value.time < oldest) recentOrders.delete(key)
+
+  const known = recentOrders.get(requestId)
+  if (known) return known.order
+
+  const order = create()
+  recentOrders.set(requestId, { order, time: Date.now() })
+  // Refusée ou en erreur : le client doit pouvoir corriger et réessayer
+  order.catch(() => recentOrders.delete(requestId))
+  return order
+}
 
 /** Enregistre la commande et ses articles, à partir du devis calculé par le serveur */
 export async function createOrder(customer: CheckoutData, quote: Quote) {
@@ -56,7 +79,6 @@ export async function createOrder(customer: CheckoutData, quote: Quote) {
 /** Prévient Gabriel et confirme la commande au client (sans bloquer si l'envoi échoue) */
 export async function notifyNewOrder(event: H3Event, orderId: number, pickupAddress: string) {
   const order = await getOrder(orderId)
-  const origin = getRequestURL(event, { xForwardedHost: true, xForwardedProto: true }).origin
   const name = `${order.firstName} ${order.lastName}`
 
   // Le matériau et la finition servent à Gabriel pour l'impression, le client ne voit que le coloris
@@ -82,7 +104,7 @@ export async function notifyNewOrder(event: H3Event, orderId: number, pickupAddr
       to: gabriel,
       replyTo: order.email,
       subject: `Nouvelle commande n° ${orderId} – ${name} – ${formatPrice(order.total)}`,
-      text: `Client : ${name}\nE-mail : ${order.email}${order.phone ? `\nTéléphone : ${order.phone}` : ''}\n\n${details(true)}\n\nLe client attend les informations de paiement (TWINT ou facture).\n\nVoir la commande dans l'admin : ${origin}/admin/commandes/${orderId}\n\nRépondre à cet e-mail écrit directement au client.`
+      text: `Client : ${name}\nE-mail : ${order.email}${order.phone ? `\nTéléphone : ${order.phone}` : ''}\n\n${details(true)}\n\nLe client attend les informations de paiement (TWINT ou facture).\n\n${adminLink(event, `/admin/commandes/${orderId}`, 'Commandes')}\n\nRépondre à cet e-mail écrit directement au client.`
     }),
     sendMail({
       to: order.email,

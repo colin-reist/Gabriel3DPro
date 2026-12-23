@@ -58,5 +58,6 @@ export type CheckoutData = z.output<typeof checkoutSchema>
 export const checkoutRequestSchema = z.object({
   lines: cartSchema.min(1, 'Le panier est vide'),
   customer: checkoutSchema,
+  requestId: z.uuid(), // créé par la page, évite une commande en double
   expectedTotal: z.number().min(0) // total vu par le client, comparé à celui du serveur
 })

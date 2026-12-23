@@ -12,8 +12,12 @@ import type { RequestStatus } from '#shared/schemas/custom-request'
 
 const { customRequests, customRequestFiles } = schema
 
-// Anti-spam : 5 demandes par heure et par adresse IP
-export const checkRequestRateLimit = createRateLimiter(5, 'Trop de demandes envoyées. Réessayez dans une heure ou écrivez directement à Gabriel.')
+// Anti-spam
+export const requestLimiter = createRateLimiter({
+  perIp: 5,
+  overall: 30,
+  message: 'Trop de demandes envoyées. Réessayez dans une heure ou écrivez directement à Gabriel.'
+})
 
 export interface UploadedFile { data: Buffer, filename?: string }
 
@@ -83,9 +87,6 @@ export async function createCustomRequest(
 /** Prévient Gabriel et confirme la réception au client (sans bloquer si l'envoi échoue) */
 export async function notifyNewRequest(event: H3Event, requestId: number) {
   const request = await getCustomRequest(requestId)
-  // En production, le site est derrière le proxy d'Infomaniak : on se fie aux en-têtes X-Forwarded-…
-  const origin = getRequestURL(event, { xForwardedHost: true, xForwardedProto: true }).origin
-  const adminUrl = `${origin}/admin/demandes/${requestId}`
   const files = request.files.length ? `\n${request.files.map(f => `- ${f.originalName}`).join('\n')}` : ' aucun'
   const details = [
     `Nom : ${request.name}`,
@@ -105,7 +106,7 @@ export async function notifyNewRequest(event: H3Event, requestId: number) {
       to: gabriel,
       replyTo: request.email,
       subject: `Nouvelle demande sur mesure n° ${requestId} – ${request.name}`,
-      text: `${details}\n\nVoir la demande dans l'admin : ${adminUrl}\n\nRépondre à cet e-mail écrit directement au client.`
+      text: `${details}\n\n${adminLink(event, `/admin/demandes/${requestId}`, 'Sur mesure')}\n\nRépondre à cet e-mail écrit directement au client.`
     }),
     sendMail({
       to: request.email,

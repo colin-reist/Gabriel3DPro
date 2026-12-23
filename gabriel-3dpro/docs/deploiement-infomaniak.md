@@ -59,6 +59,7 @@ Jamais commité (il est dans `.gitignore`). Modèle complet : `.env.example`.
 ```bash
 NUXT_DATABASE_URL=mysql://UTILISATEUR:MOT_DE_PASSE@HOTE:3306/NOM_DE_LA_BASE
 NUXT_APP_SECRET=   # clé des sessions de l'admin : openssl rand -hex 32
+NUXT_SITE_URL=https://new.gabrielferrara-3dpro.ch   # liens des e-mails
 NUXT_UPLOAD_DIR=/chemin/absolu/gabriel-dev-data/uploads
 NUXT_SITE_ACCESS_USER=gabriel
 NUXT_SITE_ACCESS_PASSWORD=   # mot de passe demandé par le navigateur pour voir la dev
@@ -76,10 +77,11 @@ NUXT_SMTP_FROM=
 
 | Réglage | Valeur |
 |---|---|
-| Dossier d'exécution | `./gabriel-3dpro` |
-| Commande de construction | `git pull && npm ci && npm run build` |
-| Commande de lancement | `node --env-file=.env .output/server/index.mjs` |
-| Port | celui proposé par Infomaniak (le serveur lit la variable `PORT`) |
+| Commande de build | `git pull --ff-only && cd gabriel-3dpro && npm ci && npm run build` |
+| Commande d'exécution | `node --env-file=gabriel-3dpro/.env gabriel-3dpro/.output/server/index.mjs` |
+| Port d'écoute | `3000` |
+
+⚠️ Sans `git pull`, Infomaniak reconstruit toujours l'ancien code, sans aucune erreur.
 
 Redémarrer le site après chaque changement de réglage.
 
@@ -111,9 +113,10 @@ La commande de construction fait le `git pull`, installe exactement le `package-
 ## 8. Le jour où le site remplace l'ancien
 
 1. Admin → Réglages : coordonnées, présentation, CGV et tarifs d'envoi remplis.
-2. `.env` : ajouter `NUXT_SITE_INDEXABLE=true` et retirer `NUXT_SITE_ACCESS_PASSWORD`, puis redémarrer.
+2. `.env` : remplir les `NUXT_SMTP_…` (sans eux, aucun e-mail ne part), mettre `NUXT_SITE_URL` à l'adresse définitive,
+   ajouter `NUXT_SITE_INDEXABLE=true` et retirer `NUXT_SITE_ACCESS_PASSWORD`, puis redémarrer.
    Sans cette variable, toutes les pages répondent `noindex` et n'apparaissent jamais dans Google.
-3. Vérifier `/robots.txt` et `/sitemap.xml`, puis passer une commande test complète.
+3. Vérifier `/robots.txt` et `/sitemap.xml`, puis passer une commande test complète et vérifier que les **deux** e-mails arrivent (client et Gabriel).
 
 ## En cas de problème
 

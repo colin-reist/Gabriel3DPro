@@ -26,7 +26,7 @@ const state = reactive<CheckoutInput>({
 })
 
 // Le récapitulatif suit le service et le pays choisis
-const { data: quote, status, refresh } = await useFetch('/api/cart/quote', {
+const { data: quote, status, error: quoteError, refresh } = await useFetch('/api/cart/quote', {
   method: 'POST',
   body: computed(() => ({ lines: cart.lines.value, delivery: { mode: state.mode, country: state.country } })),
   watch: [cart.lines, () => state.mode, () => state.country]
@@ -51,17 +51,26 @@ const shipsByPost = computed(() => state.mode !== 'pickup')
 const abroad = computed(() => shipsByPost.value && quote.value?.zone !== 'CH')
 
 const submitting = ref(false)
+const requestId = ref('')
+const title = useTemplateRef('title')
 // Copie de la commande passée : le panier est vidé, mais la confirmation garde le détail
 const placed = ref<{ id: number, email: string, total: number, pickupAddress: string | null } | null>(null)
+
+// Formulaire ou panier modifié : ce n'est plus la même commande
+watch([state, cart.lines], () => {
+  requestId.value = ''
+}, { deep: true })
 
 async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
   const total = quote.value?.total
   if (total === null || total === undefined) return
   submitting.value = true
+  // Gardé en cas de nouvel essai : le serveur reconnaît la même commande
+  requestId.value ||= crypto.randomUUID()
   try {
     const { id } = await $fetch('/api/checkout', {
       method: 'POST',
-      body: { lines: cart.lines.value, customer: event.data, expectedTotal: total }
+      body: { lines: cart.lines.value, customer: event.data, expectedTotal: total, requestId: requestId.value }
     })
     placed.value = {
       id,
@@ -70,7 +79,9 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
       pickupAddress: event.data.mode === 'pickup' ? quote.value?.pickupAddress || 'adresse communiquée par e-mail' : null
     }
     cart.clear()
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    // Le formulaire disparaît : le focus sur le titre annonce la confirmation et remonte la page
+    await nextTick()
+    title.value?.focus()
   } catch (e) {
     const data = (e as { data?: { statusMessage?: string } }).data
     toast.add({ title: 'Commande impossible', description: data?.statusMessage ?? 'Réessayez dans un instant.', color: 'error' })
@@ -87,7 +98,11 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
       :items="[{ label: 'Panier', to: '/panier' }, { label: 'Commande' }]"
       class="mb-4"
     />
-    <h1 class="text-6xl">
+    <h1
+      ref="title"
+      tabindex="-1"
+      class="text-6xl outline-none"
+    >
       {{ placed ? 'Merci pour votre commande' : 'Commande' }}
     </h1>
 
@@ -127,10 +142,19 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
           <h2 class="text-[28px]">
             1. Livraison
           </h2>
-          <UFormField name="mode">
+          <LoadError
+            v-if="quoteError"
+            title="Impossible de calculer votre commande"
+            @retry="refresh()"
+          />
+          <UFormField
+            v-else
+            name="mode"
+          >
             <URadioGroup
               v-model="state.mode"
               :items="deliveryItems"
+              legend="Mode de livraison"
               variant="card"
               class="w-full"
             />
@@ -296,7 +320,7 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
             label="Passer la commande"
             size="xl"
             :loading="submitting"
-            :disabled="status === 'pending' || !!quote?.problems.length"
+            :disabled="status === 'pending' || typeof quote?.total !== 'number' || !!quote.problems.length"
             class="self-start font-display text-[21px] font-bold"
           />
         </section>

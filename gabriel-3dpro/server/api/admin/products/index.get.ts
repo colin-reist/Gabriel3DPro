@@ -13,6 +13,7 @@ export default defineEventHandler(async (event) => {
       material: products.material,
       finition: finitions.name,
       priceCents: products.priceCents,
+      shippingFormatId: products.shippingFormatId,
       isActive: products.isActive,
       inStock: products.inStock,
       sortOrder: products.sortOrder,

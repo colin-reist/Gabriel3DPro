@@ -10,7 +10,8 @@ const failures = new Map<string, { count: number, until: number }>()
 let dummyHash: string | undefined
 
 export default defineEventHandler(async (event) => {
-  const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'inconnue'
+  const ip = clientIp(event)
+  for (const [key, value] of failures) if (value.until <= Date.now()) failures.delete(key)
   const entry = failures.get(ip)
   if (entry && entry.count >= MAX_FAILURES && entry.until > Date.now()) {
     throw createError({ status: 429, statusMessage: 'Trop d\'essais. Réessayez dans 15 minutes.' })

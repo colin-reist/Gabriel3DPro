@@ -30,7 +30,7 @@ function addFormat() {
 
 function removeFormat(index: number) {
   const format = shipping.formats[index]!
-  if (format.id !== null && !window.confirm(`Supprimer « ${format.name} » ? Les produits qui l'utilisent n'auront plus de format de colis.`)) return
+  if (format.id !== null && !window.confirm(`Supprimer « ${format.name} » ? Les produits qui l'utilisent ne pourront plus être envoyés par la poste tant que vous ne leur donnez pas un autre format.`)) return
   shipping.formats.splice(index, 1)
 }
 
@@ -38,6 +38,13 @@ function move(index: number, by: number) {
   const [format] = shipping.formats.splice(index, 1)
   shipping.formats.splice(index + by, 0, format!)
 }
+
+// D'après ce qui est enregistré, pas ce qui est en train d'être tapé
+const missing = computed(() => [
+  !savedShop.value?.address && 'votre adresse',
+  !savedShop.value?.terms && 'les conditions générales de vente',
+  !savedShipping.value?.formats.length && 'les frais d\'envoi'
+].filter(Boolean))
 
 const saving = ref<'shop' | 'shipping' | null>(null)
 async function save(what: 'shop' | 'shipping', action: () => Promise<void>) {
@@ -54,13 +61,15 @@ async function save(what: 'shop' | 'shipping', action: () => Promise<void>) {
 }
 
 const saveShop = (event: FormSubmitEvent<ShopSettings>) => save('shop', async () => {
-  Object.assign(shop, await $fetch('/api/admin/settings/shop', { method: 'PUT', body: event.data }))
+  savedShop.value = await $fetch('/api/admin/settings/shop', { method: 'PUT', body: event.data })
+  Object.assign(shop, savedShop.value)
   clearNuxtData('shop') // coordonnées du pied de page
 })
 
 const saveShipping = (event: FormSubmitEvent<ShippingSettings>) => save('shipping', async () => {
-  const { formats } = await $fetch('/api/admin/settings/shipping', { method: 'PUT', body: event.data })
-  shipping.formats = formats
+  const saved = await $fetch('/api/admin/settings/shipping', { method: 'PUT', body: event.data })
+  savedShipping.value = saved
+  shipping.formats = JSON.parse(JSON.stringify(saved.formats))
 })
 </script>
 
@@ -76,6 +85,13 @@ const saveShipping = (event: FormSubmitEvent<ShippingSettings>) => save('shippin
 
     <template #body>
       <div class="mx-auto flex w-full max-w-4xl flex-col gap-6">
+        <UAlert
+          v-if="missing.length"
+          color="warning"
+          variant="subtle"
+          icon="i-lucide-triangle-alert"
+          :title="`À remplir avant l'ouverture de la boutique : ${missing.join(', ')}.`"
+        />
         <UForm
           :schema="shopSettingsSchema"
           :state="shop"
@@ -254,12 +270,8 @@ const saveShipping = (event: FormSubmitEvent<ShippingSettings>) => save('shippin
                     :label="service === 'economy' ? 'Economy (CHF)' : 'Priority (CHF)'"
                     :name="`formats.${i}.rates.${zone}.${service}`"
                   >
-                    <UInputNumber
+                    <PriceInput
                       v-model="format.rates[zone][service]"
-                      :min="0"
-                      :step="0.5"
-                      :step-snapping="false"
-                      :format-options="{ minimumFractionDigits: 2, maximumFractionDigits: 2 }"
                       placeholder="Pas proposé"
                       class="w-full"
                     />

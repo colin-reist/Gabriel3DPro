@@ -7,7 +7,7 @@ import { DELIVERY_LABELS } from '#shared/shipping'
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 useSeoMeta({ title: 'Commandes · Admin' })
 
-const { data: orders, status } = await useFetch('/api/admin/orders', { default: () => [] })
+const { data: orders, error, refresh, status } = await useFetch('/api/admin/orders', { default: () => [] })
 
 type Row = (typeof orders.value)[number]
 
@@ -34,9 +34,6 @@ const columns: TableColumn<Row>[] = [
   { accessorKey: 'total', header: 'Total' },
   { accessorKey: 'status', header: 'Statut' }
 ]
-
-const dateFormat = new Intl.DateTimeFormat('fr-CH', { dateStyle: 'short', timeStyle: 'short' })
-const formatDate = (value: string | Date | null) => value ? dateFormat.format(new Date(value)) : ''
 </script>
 
 <template>
@@ -62,7 +59,12 @@ const formatDate = (value: string | Date | null) => value ? dateFormat.format(ne
         </p>
       </div>
 
+      <LoadError
+        v-if="error"
+        @retry="refresh()"
+      />
       <UTable
+        v-else
         :data="filtered"
         :columns="columns"
         :loading="status === 'pending'"
@@ -74,7 +76,7 @@ const formatDate = (value: string | Date | null) => value ? dateFormat.format(ne
         </template>
 
         <template #createdAt-cell="{ row }">
-          <span class="whitespace-nowrap">{{ formatDate(row.original.createdAt) }}</span>
+          <span class="whitespace-nowrap">{{ formatDateTime(row.original.createdAt) }}</span>
         </template>
 
         <template #lastName-cell="{ row }">

@@ -333,12 +333,10 @@ async function onSubmit(event: FormSubmitEvent<ProductInput>) {
               name="price"
               required
             >
-              <UInputNumber
-                v-model="state.price"
-                :min="0"
-                :step="0.5"
-                :format-options="{ minimumFractionDigits: 2, maximumFractionDigits: 2 }"
+              <PriceInput
+                :model-value="state.price"
                 class="w-full"
+                @update:model-value="state.price = $event ?? Number.NaN"
               />
             </UFormField>
             <UCheckbox
@@ -350,11 +348,8 @@ async function onSubmit(event: FormSubmitEvent<ProductInput>) {
               label="Ancien prix barré (CHF)"
               name="oldPrice"
             >
-              <UInputNumber
+              <PriceInput
                 v-model="state.oldPrice"
-                :min="0"
-                :step="0.5"
-                :format-options="{ minimumFractionDigits: 2, maximumFractionDigits: 2 }"
                 class="w-full"
               />
             </UFormField>
@@ -378,6 +373,7 @@ async function onSubmit(event: FormSubmitEvent<ProductInput>) {
             <UFormField
               label="Format du colis"
               name="shippingFormatId"
+              help="Sans format, le client ne peut choisir que le retrait sur place."
             >
               <USelect
                 v-model="state.shippingFormatId"
@@ -393,6 +389,7 @@ async function onSubmit(event: FormSubmitEvent<ProductInput>) {
                 v-model="state.weightG"
                 :min="0"
                 :step="10"
+                :step-snapping="false"
                 class="w-full"
               />
             </UFormField>

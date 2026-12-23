@@ -11,7 +11,12 @@ const id = Number(route.params.id)
 
 const { data: order, error } = await useFetch(`/api/admin/orders/${id}`)
 if (error.value || !order.value) {
-  throw createError({ status: 404, statusMessage: 'Commande introuvable', fatal: true })
+  const missing = error.value?.statusCode === 404
+  throw createError({
+    status: error.value?.statusCode ?? 500,
+    statusMessage: missing ? 'Commande introuvable' : 'Impossible de charger cette page, réessayez',
+    fatal: true
+  })
 }
 
 useSeoMeta({ title: () => `Commande n° ${id} · Admin` })
@@ -43,8 +48,6 @@ const mailto = computed(() => {
   const subject = encodeURIComponent(`Votre commande n° ${id}`)
   return `mailto:${r.email}?subject=${subject}`
 })
-
-const dateFormat = new Intl.DateTimeFormat('fr-CH', { dateStyle: 'long', timeStyle: 'short' })
 </script>
 
 <template>
@@ -76,7 +79,7 @@ const dateFormat = new Intl.DateTimeFormat('fr-CH', { dateStyle: 'long', timeSty
         <div class="flex flex-col gap-6">
           <UPageCard
             title="Articles"
-            :description="order.createdAt ? `Commandés le ${dateFormat.format(new Date(order.createdAt))}` : undefined"
+            :description="order.createdAt ? `Commandés le ${formatDateTime(order.createdAt, 'long')}` : undefined"
             variant="subtle"
           >
             <ul class="flex flex-col divide-y divide-default rounded-md border border-default bg-default">

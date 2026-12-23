@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { fr } from '@nuxt/ui/locale'
+
 const { theme, canSwitch } = useSiteTheme()
 
 useHead({
@@ -23,7 +25,7 @@ useSeoMeta({
 </script>
 
 <template>
-  <UApp>
+  <UApp :locale="fr">
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

@@ -10,7 +10,12 @@ const id = Number(route.params.id)
 
 const { data: request, error } = await useFetch(`/api/admin/requests/${id}`)
 if (error.value || !request.value) {
-  throw createError({ status: 404, statusMessage: 'Demande introuvable', fatal: true })
+  const missing = error.value?.statusCode === 404
+  throw createError({
+    status: error.value?.statusCode ?? 500,
+    statusMessage: missing ? 'Demande introuvable' : 'Impossible de charger cette page, réessayez',
+    fatal: true
+  })
 }
 
 useSeoMeta({ title: () => `Demande n° ${id} · Admin` })
@@ -43,7 +48,6 @@ const mailto = computed(() => {
   return `mailto:${r.email}?subject=${subject}`
 })
 
-const dateFormat = new Intl.DateTimeFormat('fr-CH', { dateStyle: 'long', timeStyle: 'short' })
 function formatSize(bytes: number) {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} Ko` : `${(bytes / 1024 / 1024).toFixed(1)} Mo`
 }
@@ -78,7 +82,7 @@ function formatSize(bytes: number) {
         <div class="flex flex-col gap-6">
           <UPageCard
             title="Projet"
-            :description="request.createdAt ? `Reçue le ${dateFormat.format(new Date(request.createdAt))}` : undefined"
+            :description="request.createdAt ? `Reçue le ${formatDateTime(request.createdAt, 'long')}` : undefined"
             variant="subtle"
           >
             <p class="whitespace-pre-line">

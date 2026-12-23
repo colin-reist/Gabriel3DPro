@@ -90,18 +90,21 @@ export async function quoteCart(lines: CartLine[], delivery: { mode: DeliveryMod
   const zone = zoneFor(delivery.country)
 
   // Format du colis : au moins aussi grand que le plus grand article,
-  // et assez solide pour le poids total. Un article sans format compte comme le plus petit.
+  // et assez solide pour le poids total. Un article sans format ne part pas par la poste :
+  // le compter comme le plus petit ferait payer trop peu de port.
   const formats = await db.select().from(shippingFormats).orderBy(asc(shippingFormats.sizeRank))
   const counted = quoteLines.filter(l => !l.problem)
   let requiredRank = formats[0]?.sizeRank ?? 0
   let weightG = 0
+  const unshippable: string[] = []
   for (const line of counted) {
     const row = parcelRows.find(r => r.slug === line.slug)
     const format = formats.find(f => f.id === row?.formatId)
+    if (!format) unshippable.push(line.name)
     if (format && format.sizeRank > requiredRank) requiredRank = format.sizeRank
     weightG += (row?.weightG ?? 0) * line.quantity
   }
-  const parcel = counted.length
+  const parcel = counted.length && !unshippable.length
     ? formats.find(f => f.sizeRank >= requiredRank && (f.maxWeightG === null || f.maxWeightG >= weightG))
     : undefined
 
@@ -122,6 +125,7 @@ export async function quoteCart(lines: CartLine[], delivery: { mode: DeliveryMod
 
   if (counted.length && delivery.mode !== 'pickup') {
     if (!formats.length) problems.push('L\'envoi postal n\'est pas disponible pour le moment : choisissez le retrait sur place ou contactez Gabriel')
+    else if (unshippable.length) problems.push(`${[...new Set(unshippable)].join(', ')} : pas d'envoi postal pour le moment, choisissez le retrait sur place ou contactez Gabriel`)
     else if (!parcel) problems.push('Ce colis est trop lourd pour un envoi postal : choisissez le retrait sur place ou contactez Gabriel')
     else if (shipping === null) problems.push('Pas de tarif d\'envoi pour cette destination : choisissez un autre service ou contactez Gabriel')
   }

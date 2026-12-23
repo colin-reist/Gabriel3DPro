@@ -14,11 +14,18 @@ const { data: requests } = await useFetch('/api/admin/requests', {
 })
 const newRequests = computed(() => requests.value.filter(r => r.status === 'nouvelle').length)
 
-const { data: pendingOrders } = await useFetch('/api/admin/orders/pending', {
+const { data: pendingOrders, error: sessionError } = await useFetch('/api/admin/orders/pending', {
   key: 'admin-pending-orders',
   default: () => ({ count: 0 }),
   watch: [() => route.path]
 })
+
+// Session expirée (12 heures) : retour à la connexion plutôt que des pages vides
+watch(sessionError, async (error) => {
+  if (error?.statusCode !== 401) return
+  await clear()
+  await navigateTo({ path: '/admin/connexion', query: { redirect: route.fullPath } })
+}, { immediate: true })
 
 const links = computed<NavigationMenuItem[]>(() => [
   { label: 'Produits', icon: 'i-lucide-package', to: '/admin/produits' },

@@ -6,7 +6,7 @@ import type { RequestStatus } from '#shared/schemas/custom-request'
 definePageMeta({ layout: 'admin', middleware: 'admin' })
 useSeoMeta({ title: 'Demandes sur mesure · Admin' })
 
-const { data: requests, status } = await useFetch('/api/admin/requests', { default: () => [] })
+const { data: requests, error, refresh, status } = await useFetch('/api/admin/requests', { default: () => [] })
 
 type Row = (typeof requests.value)[number]
 
@@ -31,9 +31,6 @@ const columns: TableColumn<Row>[] = [
   { accessorKey: 'excerpt', header: 'Projet' },
   { accessorKey: 'status', header: 'Statut' }
 ]
-
-const dateFormat = new Intl.DateTimeFormat('fr-CH', { dateStyle: 'short', timeStyle: 'short' })
-const formatDate = (value: string | Date | null) => value ? dateFormat.format(new Date(value)) : ''
 </script>
 
 <template>
@@ -59,7 +56,12 @@ const formatDate = (value: string | Date | null) => value ? dateFormat.format(ne
         </p>
       </div>
 
+      <LoadError
+        v-if="error"
+        @retry="refresh()"
+      />
       <UTable
+        v-else
         :data="filtered"
         :columns="columns"
         :loading="status === 'pending'"
@@ -71,7 +73,7 @@ const formatDate = (value: string | Date | null) => value ? dateFormat.format(ne
         </template>
 
         <template #createdAt-cell="{ row }">
-          <span class="whitespace-nowrap">{{ formatDate(row.original.createdAt) }}</span>
+          <span class="whitespace-nowrap">{{ formatDateTime(row.original.createdAt) }}</span>
         </template>
 
         <template #name-cell="{ row }">

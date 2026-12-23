@@ -14,6 +14,10 @@ function getTransporter() {
     host: smtp.host,
     port: Number(smtp.port) || 465,
     secure: (Number(smtp.port) || 465) === 465,
+    // Un serveur d'e-mails en panne ne doit pas garder des connexions ouvertes pendant des minutes
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
     auth: smtp.user ? { user: smtp.user, pass: smtp.pass } : undefined
   })
   return transporter

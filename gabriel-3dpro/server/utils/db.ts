@@ -16,6 +16,8 @@ export function useDb(): MySql2Database<typeof schema> {
       throw createError({ statusCode: 500, statusMessage: 'NUXT_DATABASE_URL n\'est pas configurée' })
     }
     const pool = mysql.createPool({ uri: databaseUrl, connectionLimit: 5, charset: 'utf8mb4' })
+    // Drizzle lit les dates comme de l'UTC : la base doit les donner dans ce fuseau, quel que soit le réglage du serveur
+    pool.pool.on('connection', connection => connection.query('SET time_zone = \'+00:00\''))
     db = drizzle({ client: pool, schema, mode: 'default' })
   }
   return db

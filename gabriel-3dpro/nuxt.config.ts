@@ -35,6 +35,8 @@ export default defineNuxtConfig({
       pass: '',
       from: '' // ex. « Gabriel Ferrara 3DPro <contact@gabrielferrara-3dpro.ch> »
     },
+    // Adresse publique, ex. https://new.gabrielferrara-3dpro.ch (NUXT_SITE_URL) : liens des e-mails et plan du site
+    siteUrl: '',
     // Mettre à true (NUXT_SITE_INDEXABLE) quand le site remplace l'ancien : avant, Google ne doit pas l'indexer
     siteIndexable: false,
     // Site protégé par mot de passe (version dev en ligne) ; vide = site ouvert

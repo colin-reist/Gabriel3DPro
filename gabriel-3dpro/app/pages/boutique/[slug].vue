@@ -30,20 +30,26 @@ const quantity = ref(1)
 
 // Vue affichée : une photo (index) ou l'aperçu 3D ; la photo principale d'abord s'il y en a
 // La vue 3D n'apparaît que si Gabriel a fourni le fichier 3D du produit
-const has3d = !!product.model
-const view = ref<number | '3d'>(product.images.length || !has3d ? 0 : '3d')
+const has3d = ref(!!product.model)
+const view = ref<number | '3d'>(product.images.length || !has3d.value ? 0 : '3d')
 const currentImage = computed(() => view.value === '3d' ? undefined : product.images[view.value])
 const added = ref(0)
 
 const unavailable = computed(() => product.colors.filter(c => !c.available).map(c => c.name))
 const others = computed(() => allProducts.value.filter(p => p.slug !== product.slug).slice(0, 3))
 
+// Modèle illisible ou 3D indisponible sur l'appareil : retour à la photo principale
+function on3dFailed() {
+  has3d.value = false
+  view.value = 0
+}
+
 function selectColor(c: ProductColor) {
   if (!c.available) return
   color.value = c
   added.value = 0
   // Les photos ne montrent qu'un coloris : on passe sur la vue 3D pour voir celui choisi
-  if (has3d) view.value = '3d'
+  if (has3d.value) view.value = '3d'
 }
 
 const cartFull = ref(false)
@@ -92,6 +98,7 @@ function addToCart() {
           :print="false"
           :label="color ? `${product.name} en 3D, coloris ${color.name}` : `${product.name} en 3D`"
           class="aspect-square w-full rounded-md bg-elevated"
+          @failed="on3dFailed"
         />
 
         <div

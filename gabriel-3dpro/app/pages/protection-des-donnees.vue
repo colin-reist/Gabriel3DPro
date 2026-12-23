@@ -2,6 +2,7 @@
 useSeoMeta({ title: 'Protection des données' })
 
 const shop = await useShop()
+const usesGmail = computed(() => /@(?:gmail|googlemail)\.com$/i.test(shop.value.email))
 </script>
 
 <template>
@@ -46,6 +47,12 @@ const shop = await useShop()
           Ces données servent uniquement à répondre à votre demande, à préparer votre commande, à l'envoyer et à la facturer.
           Elles ne sont ni vendues ni utilisées pour de la publicité. Le site est hébergé en Suisse par Infomaniak.
           Pour un envoi postal, votre nom et votre adresse sont transmis à la Poste et, à l'étranger, aux transporteurs et à la douane.
+        </p>
+        <p
+          v-if="usesGmail"
+          class="mt-2"
+        >
+          Les commandes et les demandes sont aussi envoyées à Gabriel par e-mail. Sa messagerie est fournie par Google (Gmail), qui peut traiter ces e-mails hors de Suisse.
         </p>
       </section>
 

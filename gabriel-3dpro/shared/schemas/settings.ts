@@ -20,11 +20,11 @@ export type ShopSettings = z.infer<typeof shopSettingsSchema>
 
 /** Lien tel: à partir d'un numéro écrit à la suisse : « 079 356 21 27 » → « tel:+41793562127 » */
 export function phoneLink(phone: string) {
-  return `tel:${phone.replace(/[^+\d]/g, '').replace(/^00/, '+').replace(/^0/, '+41')}`
+  return `tel:${phone.replace('(0)', '').replace(/[^+\d]/g, '').replace(/^00/, '+').replace(/^0/, '+41')}`
 }
 
 // Prix en CHF ; vide = envoi pas proposé
-const rate = z.number().min(0, 'Le prix ne peut pas être négatif').max(10000).nullish().transform(v => v ?? null)
+const rate = z.number({ error: 'Prix illisible, par exemple 9.50' }).min(0, 'Le prix ne peut pas être négatif').max(10000).nullish().transform(v => v ?? null)
 const zoneRates = z.object({ economy: rate, priority: rate })
 
 export const shippingFormatSchema = z.object({

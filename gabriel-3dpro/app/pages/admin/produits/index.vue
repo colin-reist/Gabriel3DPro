@@ -6,7 +6,7 @@ definePageMeta({ layout: 'admin', middleware: 'admin' })
 useSeoMeta({ title: 'Produits · Admin' })
 
 const toast = useToast()
-const { data: products, refresh, status } = await useFetch('/api/admin/products', { default: () => [] })
+const { data: products, error, refresh, status } = await useFetch('/api/admin/products', { default: () => [] })
 
 type Row = (typeof products.value)[number]
 
@@ -70,7 +70,12 @@ async function toggleVisibility(row: Row, isActive: boolean) {
         </p>
       </div>
 
+      <LoadError
+        v-if="error"
+        @retry="refresh()"
+      />
       <UTable
+        v-else
         :data="filtered"
         :columns="columns"
         :loading="status === 'pending'"
@@ -92,6 +97,12 @@ async function toggleVisibility(row: Row, isActive: boolean) {
             class="text-sm font-medium text-error"
           >
             Finition impossible dans ce matériau : non commandable
+          </p>
+          <p
+            v-if="row.original.shippingFormatId === null"
+            class="text-sm text-muted"
+          >
+            Sans format de colis : retrait sur place seulement
           </p>
         </template>
 
