@@ -7,13 +7,13 @@ const shop = await useShop()
 </script>
 
 <template>
-  <div class="mx-auto max-w-(--ui-container) px-4 pt-14 pb-24 sm:px-8">
-    <h1 class="text-6xl">
+  <div class="mx-auto max-w-(--ui-container) px-4 pt-8 pb-14 sm:pt-14 sm:pb-24 sm:px-8">
+    <h1 class="text-4xl sm:text-6xl">
       Mentions légales
     </h1>
 
     <section class="mt-10">
-      <h2 class="text-4xl">
+      <h2 class="text-[28px] sm:text-4xl">
         Exploitant du site
       </h2>
       <address class="mt-3 not-italic">
@@ -37,7 +37,7 @@ const shop = await useShop()
     </section>
 
     <section class="mt-10">
-      <h2 class="text-4xl">
+      <h2 class="text-[28px] sm:text-4xl">
         Hébergement
       </h2>
       <p class="mt-3">
@@ -46,7 +46,7 @@ const shop = await useShop()
     </section>
 
     <section class="mt-10">
-      <h2 class="text-4xl">
+      <h2 class="text-[28px] sm:text-4xl">
         Contenu
       </h2>
       <p class="mt-3 max-w-[60ch]">

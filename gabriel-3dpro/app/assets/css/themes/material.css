@@ -36,7 +36,7 @@
 */
 
 /* Boutons : forme pleine (pilule), libellé en graisse moyenne */
-[data-theme='material'] :is(a, button)[data-slot='base']:not([role='combobox']) {
+[data-theme='material'] :is(a, button)[data-slot='base']:not([role='combobox'], [role='checkbox'], [aria-haspopup='listbox']) {
   border-radius: 9999px;
 }
 
@@ -47,7 +47,7 @@
 
 /* Champs de saisie et listes déroulantes : petit arrondi (champ « outlined ») */
 [data-theme='material'] :is(input, textarea)[data-slot='base'],
-[data-theme='material'] [role='combobox'][data-slot='base'] {
+[data-theme='material'] :is([role='combobox'], [role='checkbox'], [aria-haspopup='listbox'])[data-slot='base'] {
   border-radius: 4px;
 }
 

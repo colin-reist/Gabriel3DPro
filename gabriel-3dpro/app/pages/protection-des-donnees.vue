@@ -6,11 +6,11 @@ const usesGmail = computed(() => /@(?:gmail|googlemail)\.com$/i.test(shop.value.
 </script>
 
 <template>
-  <div class="mx-auto max-w-(--ui-container) px-4 pt-14 pb-24 sm:px-8">
-    <h1 class="text-6xl">
+  <div class="mx-auto max-w-(--ui-container) px-4 pt-8 pb-14 sm:pt-14 sm:pb-24 sm:px-8">
+    <h1 class="text-4xl sm:text-6xl">
       Protection des données
     </h1>
-    <p class="mt-3 max-w-[60ch] text-[19px] text-muted">
+    <p class="mt-3 max-w-[60ch] text-[17px] sm:text-[19px] text-muted">
       Le site ne demande que ce qui est nécessaire pour traiter votre commande ou votre demande.
     </p>
 

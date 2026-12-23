@@ -93,7 +93,7 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
 </script>
 
 <template>
-  <div class="mx-auto max-w-(--ui-container) px-4 pt-14 pb-24 sm:px-8">
+  <div class="mx-auto max-w-(--ui-container) px-4 pt-8 pb-14 sm:pt-14 sm:pb-24 sm:px-8">
     <UBreadcrumb
       :items="[{ label: 'Panier', to: '/panier' }, { label: 'Commande' }]"
       class="mb-4"
@@ -101,7 +101,7 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
     <h1
       ref="title"
       tabindex="-1"
-      class="text-6xl outline-none"
+      class="text-4xl sm:text-6xl outline-none"
     >
       {{ placed ? 'Merci pour votre commande' : 'Commande' }}
     </h1>
@@ -130,7 +130,7 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
 
     <div
       v-else
-      class="mt-9 grid items-start gap-10 lg:grid-cols-[1fr_380px]"
+      class="mt-9 grid items-start gap-6 lg:gap-10 lg:grid-cols-[1fr_380px]"
     >
       <UForm
         :schema="checkoutSchema"
@@ -139,7 +139,7 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
         @submit="onSubmit"
       >
         <section class="flex flex-col gap-4">
-          <h2 class="text-[28px]">
+          <h2 class="text-[22px] sm:text-[28px]">
             1. Livraison
           </h2>
           <LoadError
@@ -168,7 +168,7 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
         </section>
 
         <section class="flex flex-col gap-4">
-          <h2 class="text-[28px]">
+          <h2 class="text-[22px] sm:text-[28px]">
             2. Coordonnées
           </h2>
           <div class="grid gap-4 sm:grid-cols-2">
@@ -294,7 +294,7 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
         </section>
 
         <section class="flex flex-col gap-5">
-          <h2 class="text-[28px]">
+          <h2 class="text-[22px] sm:text-[28px]">
             3. Confirmation
           </h2>
           <UFormField name="acceptTerms">
@@ -312,6 +312,10 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
               </template>
             </UCheckbox>
           </UFormField>
+          <OrderSummary
+            :quote="quote"
+            class="lg:hidden"
+          />
           <p class="text-sm text-muted">
             Vous ne payez rien maintenant : Gabriel vous envoie les informations de paiement (TWINT ou facture) par e-mail.
           </p>
@@ -321,61 +325,13 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
             size="xl"
             :loading="submitting"
             :disabled="status === 'pending' || typeof quote?.total !== 'number' || !!quote.problems.length"
-            class="self-start font-display text-[21px] font-bold"
+            class="justify-center font-display text-[19px] font-bold sm:self-start sm:text-[21px]"
           />
         </section>
       </UForm>
 
-      <aside class="flex flex-col gap-4 rounded-md border border-default bg-default p-6 lg:sticky lg:top-6">
-        <h2 class="text-[28px]">
-          Récapitulatif
-        </h2>
-        <ul class="flex flex-col gap-3">
-          <li
-            v-for="line in quote?.lines ?? []"
-            :key="`${line.slug}-${line.color?.name}`"
-            class="flex gap-3 text-sm"
-          >
-            <span class="font-semibold">{{ line.quantity }} ×</span>
-            <span class="flex-1">
-              {{ line.name }}<template v-if="line.color">, {{ line.color.name.toLowerCase() }}</template>
-              <span
-                v-if="line.problem"
-                class="block text-error"
-              >{{ line.problem }}</span>
-            </span>
-            <span>{{ line.problem ? '–' : formatPrice(line.total) }}</span>
-          </li>
-        </ul>
-        <USeparator />
-        <dl class="flex flex-col gap-2">
-          <div class="flex justify-between">
-            <dt>Sous-total</dt>
-            <dd>{{ formatPrice(quote?.subtotal ?? 0) }}</dd>
-          </div>
-          <div class="flex justify-between">
-            <dt>{{ quote?.options.find(o => o.mode === state.mode)?.label ?? 'Livraison' }}</dt>
-            <dd>{{ quote?.shipping === null || quote?.shipping === undefined ? '–' : quote.shipping === 0 ? 'Gratuit' : formatPrice(quote.shipping) }}</dd>
-          </div>
-          <div class="flex justify-between font-display text-[26px] font-bold">
-            <dt>Total</dt>
-            <dd>{{ quote?.total === null || quote?.total === undefined ? '–' : formatPrice(quote.total) }}</dd>
-          </div>
-        </dl>
-        <p class="text-xs text-muted">
-          Prix en francs suisses. Imprimé à la commande, expédié en quelques jours.
-        </p>
-        <ul
-          v-if="quote?.problems.length"
-          class="flex flex-col gap-1 text-sm font-medium text-error"
-        >
-          <li
-            v-for="problem in quote.problems"
-            :key="problem"
-          >
-            {{ problem }}
-          </li>
-        </ul>
+      <aside class="hidden lg:sticky lg:top-6 lg:block">
+        <OrderSummary :quote="quote" />
       </aside>
     </div>
   </div>

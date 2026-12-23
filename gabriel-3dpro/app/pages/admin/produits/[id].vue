@@ -139,6 +139,8 @@ async function onSubmit(event: FormSubmitEvent<ProductInput>) {
             icon="i-lucide-external-link"
             color="neutral"
             variant="outline"
+            aria-label="Voir sur le site"
+            :ui="{ label: 'max-sm:hidden' }"
           />
           <UButton
             type="submit"

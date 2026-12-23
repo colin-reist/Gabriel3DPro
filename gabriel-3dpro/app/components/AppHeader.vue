@@ -22,14 +22,14 @@ const mobileMenu: DropdownMenuItem[] = links.map(l => ({ label: l.label, to: l.t
 </script>
 
 <template>
-  <header class="bg-default border-b border-default">
-    <div class="mx-auto flex h-19 max-w-(--ui-container) items-center gap-4 px-4 sm:gap-8 sm:px-8">
+  <header class="sticky top-0 z-40 border-b border-default bg-default md:static">
+    <div class="mx-auto flex h-16 max-w-(--ui-container) items-center gap-3 px-4 sm:h-19 sm:gap-8 sm:px-8">
       <NuxtLink
         to="/"
         class="flex shrink-0 items-center gap-3 text-highlighted"
       >
-        <span class="flex size-12 items-center justify-center rounded-md bg-inverted">
-          <AppLogo class="w-9 text-inverted" />
+        <span class="flex size-10 sm:size-12 items-center justify-center rounded-md bg-inverted">
+          <AppLogo class="w-7.5 sm:w-9 text-inverted" />
         </span>
         <span class="font-display text-xl/none font-extrabold sm:text-[22px]/none">
           Gabriel Ferrara
@@ -50,6 +50,7 @@ const mobileMenu: DropdownMenuItem[] = links.map(l => ({ label: l.label, to: l.t
       </nav>
 
       <div class="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-0">
+        <!-- Masqué sur téléphone tant que les traductions n'existent pas : la place sert au menu et au panier -->
         <UDropdownMenu :items="languages">
           <UButton
             label="FR"
@@ -58,6 +59,7 @@ const mobileMenu: DropdownMenuItem[] = links.map(l => ({ label: l.label, to: l.t
             variant="outline"
             size="lg"
             aria-label="Langue : français"
+            class="hidden md:inline-flex"
           />
         </UDropdownMenu>
 
@@ -82,6 +84,7 @@ const mobileMenu: DropdownMenuItem[] = links.map(l => ({ label: l.label, to: l.t
         >
           <UButton
             icon="i-lucide-menu"
+            class="md:hidden"
             color="neutral"
             variant="ghost"
             size="lg"

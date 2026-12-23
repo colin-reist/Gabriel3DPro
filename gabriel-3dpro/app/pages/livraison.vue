@@ -22,16 +22,16 @@ const price = (value: number | null) => value === null ? '–' : formatPrice(val
 </script>
 
 <template>
-  <div class="mx-auto max-w-(--ui-container) px-4 pt-14 pb-24 sm:px-8">
-    <h1 class="text-6xl">
+  <div class="mx-auto max-w-(--ui-container) px-4 pt-8 pb-14 sm:pt-14 sm:pb-24 sm:px-8">
+    <h1 class="text-4xl sm:text-6xl">
       Livraison et retrait
     </h1>
-    <p class="mt-3 max-w-[60ch] text-[19px] text-muted">
+    <p class="mt-3 max-w-[60ch] text-[17px] sm:text-[19px] text-muted">
       Chaque pièce est imprimée à la commande, puis envoyée par la Poste ou remise sur place.
     </p>
 
     <section class="mt-12">
-      <h2 class="text-4xl">
+      <h2 class="text-[28px] sm:text-4xl">
         Retrait sur place
       </h2>
       <p class="mt-3 max-w-[60ch]">
@@ -43,7 +43,7 @@ const price = (value: number | null) => value === null ? '–' : formatPrice(val
     </section>
 
     <section class="mt-12">
-      <h2 class="text-4xl">
+      <h2 class="text-[28px] sm:text-4xl">
         Envoi par la Poste
       </h2>
       <p class="mt-3 max-w-[60ch]">
@@ -107,7 +107,7 @@ const price = (value: number | null) => value === null ? '–' : formatPrice(val
     </section>
 
     <section class="mt-12">
-      <h2 class="text-4xl">
+      <h2 class="text-[28px] sm:text-4xl">
         Envoi à l'étranger
       </h2>
       <p class="mt-3 max-w-[60ch]">

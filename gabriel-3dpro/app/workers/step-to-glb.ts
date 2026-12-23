@@ -26,8 +26,8 @@ async function convert(file: Uint8Array) {
   const result = occt.ReadStepFile(file, {
     linearUnit: 'millimeter',
     linearDeflectionType: 'bounding_box_ratio',
-    linearDeflection: 0.001,
-    angularDeflection: 0.3
+    linearDeflection: 0.002,
+    angularDeflection: 0.5
   })
   if (!result.success || !result.meshes.length) throw new Error('Fichier STEP illisible ou vide')
 

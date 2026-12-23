@@ -36,7 +36,7 @@ const currentImage = computed(() => view.value === '3d' ? undefined : product.im
 const added = ref(0)
 
 const unavailable = computed(() => product.colors.filter(c => !c.available).map(c => c.name))
-const others = computed(() => allProducts.value.filter(p => p.slug !== product.slug).slice(0, 3))
+const others = computed(() => allProducts.value.filter(p => p.slug !== product.slug).slice(0, 4))
 
 // Modèle illisible ou 3D indisponible sur l'appareil : retour à la photo principale
 function on3dFailed() {
@@ -63,10 +63,10 @@ function addToCart() {
 <template>
   <div
     v-if="product"
-    class="mx-auto max-w-(--ui-container) px-4 pt-6 pb-24 sm:px-8"
+    class="mx-auto max-w-(--ui-container) px-4 pt-4 pb-14 sm:px-8 sm:pt-6 sm:pb-24"
   >
     <UBreadcrumb
-      class="mb-6"
+      class="mb-4 sm:mb-6"
       :items="[
         { label: 'Accueil', to: '/' },
         { label: 'Boutique', to: '/boutique' },
@@ -74,9 +74,9 @@ function addToCart() {
       ]"
     />
 
-    <div class="flex flex-wrap items-start gap-14">
+    <div class="flex flex-wrap items-start gap-6 lg:gap-14">
       <!-- Galerie : photos de Gabriel + aperçu 3D qu'on fait tourner, dans le coloris choisi -->
-      <div class="min-w-0 flex-[1_1_480px]">
+      <div class="min-w-0 basis-full sm:flex-[1_1_480px]">
         <img
           v-if="currentImage"
           :src="currentImage.src"
@@ -113,7 +113,7 @@ function addToCart() {
             type="button"
             :aria-label="`Photo ${i + 1}`"
             :aria-pressed="view === i"
-            class="size-21 overflow-hidden rounded-sm border-2 bg-elevated"
+            class="size-18 sm:size-21 overflow-hidden rounded-sm border-2 bg-elevated"
             :class="view === i ? 'border-primary' : 'border-transparent'"
             @click="view = i"
           >
@@ -128,7 +128,7 @@ function addToCart() {
             type="button"
             aria-label="Vue 3D"
             :aria-pressed="view === '3d'"
-            class="flex size-21 flex-col items-center justify-center gap-1 rounded-sm border-2 bg-inverted text-xs font-semibold text-inverted"
+            class="flex size-18 sm:size-21 flex-col items-center justify-center gap-1 rounded-sm border-2 bg-inverted text-xs font-semibold text-inverted"
             :class="view === '3d' ? 'border-primary' : 'border-transparent'"
             @click="view = '3d'"
           >
@@ -152,7 +152,7 @@ function addToCart() {
         </p>
       </div>
 
-      <div class="min-w-0 flex-[1_1_420px]">
+      <div class="min-w-0 basis-full sm:flex-[1_1_420px]">
         <UBadge
           v-if="product.oldPrice"
           :label="`–${Math.round((1 - product.price / product.oldPrice) * 100)} %`"
@@ -164,17 +164,17 @@ function addToCart() {
           color="success"
         />
 
-        <h1 class="mt-3.5 text-[52px]">
+        <h1 class="mt-2 text-[32px] wrap-break-word sm:mt-3.5 sm:text-[52px]">
           {{ product.name }}
         </h1>
-        <p class="mt-4 font-display text-[38px]/none font-bold">
+        <p class="mt-3 font-display text-[28px]/none sm:mt-4 sm:text-[38px]/none font-bold">
           {{ formatPrice(product.price) }}
           <span
             v-if="product.priceNote"
             class="font-sans text-base font-normal text-muted"
           >{{ product.priceNote }}</span>
         </p>
-        <p class="mt-4.5 max-w-[56ch]">
+        <p class="mt-3.5 max-w-[56ch]">
           {{ product.description }}
         </p>
         <p
@@ -184,7 +184,7 @@ function addToCart() {
           Matériau : {{ [product.material, product.finish].filter(Boolean).join(', ') }}
         </p>
 
-        <div class="mt-7 rounded-md border border-default bg-default p-6">
+        <div class="mt-5 rounded-md border border-default bg-default p-4 sm:mt-7 sm:p-6">
           <p
             v-if="color"
             class="font-semibold"
@@ -242,7 +242,7 @@ function addToCart() {
               :disabled="!product.inStock"
               size="xl"
               block
-              class="flex-[1_1_220px] font-display text-[21px] font-bold"
+              class="font-display sm:flex-[1_1_220px] text-[21px] font-bold"
               @click="addToCart"
             />
           </div>
@@ -297,10 +297,10 @@ function addToCart() {
       </div>
     </div>
 
-    <h2 class="mt-22 mb-6 text-4xl">
+    <h2 class="mt-14 mb-5 sm:mt-22 sm:mb-6 text-[28px] sm:text-4xl">
       Autres produits
     </h2>
-    <div class="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-6">
+    <div class="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(270px,1fr))] sm:gap-6">
       <ProductCard
         v-for="p in others"
         :key="p.slug"

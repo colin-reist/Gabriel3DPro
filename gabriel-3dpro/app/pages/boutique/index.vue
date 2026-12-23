@@ -16,22 +16,22 @@ const filtered = computed(() => {
 </script>
 
 <template>
-  <div class="mx-auto max-w-(--ui-container) px-4 pt-14 pb-24 sm:px-8">
-    <h1 class="text-6xl">
+  <div class="mx-auto max-w-(--ui-container) px-4 pt-8 pb-14 sm:pt-14 sm:pb-24 sm:px-8">
+    <h1 class="text-4xl sm:text-6xl">
       Boutique
     </h1>
-    <p class="mt-3 max-w-[58ch] text-[19px] text-muted">
+    <p class="mt-3 max-w-[58ch] text-[17px] sm:text-[19px] text-muted">
       Des objets imprimés en 3D, prêts à commander. Chaque pièce est imprimée à la commande, dans le coloris de votre choix.
     </p>
 
-    <div class="mt-9 mb-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+    <div class="mt-6 mb-5 sm:mt-9 sm:mb-7 flex flex-wrap items-center gap-x-6 gap-y-3">
       <UInput
         v-model="search"
         icon="i-lucide-search"
         placeholder="Rechercher un produit"
         aria-label="Rechercher un produit"
         size="xl"
-        class="w-full max-w-85 flex-[1_1_260px]"
+        class="w-full sm:max-w-85 sm:flex-[1_1_260px]"
       />
 
       <UCheckbox
@@ -46,7 +46,7 @@ const filtered = computed(() => {
 
     <div
       v-if="filtered.length"
-      class="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-6"
+      class="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(270px,1fr))] sm:gap-6"
     >
       <ProductCard
         v-for="product in filtered"
@@ -61,7 +61,7 @@ const filtered = computed(() => {
       Aucun produit ne correspond à votre recherche.
     </p>
 
-    <div class="mt-14 flex flex-wrap items-center justify-between gap-5 rounded-md border border-dashed border-accented px-8 py-7">
+    <div class="mt-10 flex flex-wrap items-center justify-between gap-5 rounded-md border border-dashed border-accented p-5 sm:mt-14 sm:px-8 sm:py-7">
       <div>
         <h2 class="text-[28px]">
           Vous ne trouvez pas ce qu'il vous faut ?
@@ -75,7 +75,7 @@ const filtered = computed(() => {
         label="Demander un devis"
         color="neutral"
         size="xl"
-        class="font-display text-[19px] font-bold"
+        class="w-full justify-center font-display text-lg font-bold sm:w-auto"
       />
     </div>
   </div>

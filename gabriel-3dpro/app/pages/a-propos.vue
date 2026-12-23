@@ -1,6 +1,8 @@
 <script setup lang="ts">
 useSeoMeta({ title: 'À propos' })
 
+const media = await useSiteMedia()
+
 const shop = await useShop()
 
 // Texte affiché tant que Gabriel n'a pas écrit sa présentation dans Réglages
@@ -9,12 +11,12 @@ Chaque pièce est imprimée à la commande en Suisse, contrôlée, puis envoyée
 </script>
 
 <template>
-  <div class="mx-auto grid max-w-(--ui-container) items-center gap-14 px-4 pt-14 pb-24 sm:px-8 lg:grid-cols-2">
+  <div class="mx-auto grid max-w-(--ui-container) items-center gap-8 lg:gap-14 px-4 pt-8 pb-14 sm:pt-14 sm:pb-24 sm:px-8 lg:grid-cols-2">
     <div>
-      <h1 class="text-6xl">
+      <h1 class="text-4xl sm:text-6xl">
         À propos
       </h1>
-      <p class="mt-5 max-w-[56ch] text-[19px] whitespace-pre-line text-muted">
+      <p class="mt-5 max-w-[56ch] text-[17px] sm:text-[19px] whitespace-pre-line text-muted">
         {{ shop.about || DEFAULT_ABOUT }}
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
@@ -35,10 +37,10 @@ Chaque pièce est imprimée à la commande en Suisse, contrôlée, puis envoyée
       </div>
     </div>
     <PrintedModel
-      shape="vase"
-      color="#B07A1E"
-      label="Vase imprimé en 3D"
-      class="aspect-square w-full rounded-md bg-inverted"
+      :src="media.modele"
+      :print="false"
+      label="Exemple de modèle 3D"
+      class="h-70 w-full rounded-md bg-inverted sm:h-auto sm:aspect-square"
     />
   </div>
 </template>

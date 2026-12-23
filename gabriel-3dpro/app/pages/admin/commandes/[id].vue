@@ -69,6 +69,7 @@ const mailto = computed(() => {
             :color="ORDER_STATUS_COLORS[order.status]"
             variant="subtle"
             size="lg"
+            class="max-sm:hidden"
           />
         </template>
       </UDashboardNavbar>

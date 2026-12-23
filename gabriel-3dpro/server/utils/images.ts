@@ -36,8 +36,8 @@ export function imageUrl(imagePath: string) {
   return `/uploads/${imagePath}`
 }
 
-/** Vérifie, redimensionne et enregistre une photo. Renvoie le chemin relatif à stocker en base. */
-export async function storeProductImage(productId: number, file: { data: Buffer, type?: string, filename?: string }) {
+/** Vérifie une photo envoyée et l'ouvre, dans le bon sens et sans métadonnées */
+export async function openImage(file: { data: Buffer, type?: string, filename?: string }) {
   if (!file.type || !ACCEPTED.includes(file.type)) {
     throw createError({
       status: 415,
@@ -54,13 +54,18 @@ export async function storeProductImage(productId: number, file: { data: Buffer,
   } catch {
     throw createError({ status: 415, statusMessage: `« ${file.filename ?? 'fichier'} » n'est pas une image valide` })
   }
+  // .rotate() applique l'orientation du téléphone avant que l'EXIF soit supprimé
+  return sharp(file.data).rotate()
+}
+
+/** Vérifie, redimensionne et enregistre une photo. Renvoie le chemin relatif à stocker en base. */
+export async function storeProductImage(productId: number, file: { data: Buffer, type?: string, filename?: string }) {
+  const base = await openImage(file)
 
   const relative = join('products', String(productId), `${randomUUID()}.webp`).split(sep).join('/')
   const full = safeUploadPath(relative)
   await mkdir(dirname(full), { recursive: true })
 
-  // .rotate() applique l'orientation du téléphone avant que l'EXIF soit supprimé
-  const base = sharp(file.data).rotate()
   const [large, thumb] = await Promise.all([
     base.clone().resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer(),
     base.clone().resize({ width: 600, height: 600, fit: 'cover' }).webp({ quality: 78 }).toBuffer()

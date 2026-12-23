@@ -15,9 +15,9 @@ const links = [
 <template>
   <footer class="bg-inverted text-(--ui-color-neutral-300)">
     <div class="print-bed h-2" />
-    <div class="mx-auto grid max-w-(--ui-container) gap-8 px-4 pt-12 pb-6 sm:grid-cols-3 sm:px-8">
+    <div class="mx-auto grid max-w-(--ui-container) gap-6 px-4 pt-8 pb-4 sm:gap-8 sm:pt-12 sm:pb-6 sm:grid-cols-3 sm:px-8">
       <div>
-        <p class="font-display text-[26px] font-extrabold text-inverted">
+        <p class="font-display text-[22px] font-extrabold sm:text-[26px] text-inverted">
           Gabriel Ferrara 3DPro
         </p>
         <p class="mt-1.5 max-w-[34ch]">
@@ -31,13 +31,13 @@ const links = [
         <p>
           <a
             :href="`mailto:${shop.email}`"
-            class="text-inverted underline"
+            class="inline-block py-2 text-inverted underline sm:py-0"
           >{{ shop.email }}</a>
         </p>
         <p v-if="shop.phone">
           <a
             :href="phoneLink(shop.phone)"
-            class="text-inverted underline"
+            class="inline-block py-2 text-inverted underline sm:py-0"
           >{{ shop.phone }}</a>
         </p>
       </div>
@@ -45,14 +45,14 @@ const links = [
         <p class="mb-2 font-semibold text-inverted">
           Infos
         </p>
-        <ul class="flex flex-col gap-1">
+        <ul class="flex flex-col sm:gap-1">
           <li
             v-for="link in links"
             :key="link.to"
           >
             <NuxtLink
               :to="link.to"
-              class="hover:text-inverted hover:underline"
+              class="block py-2.5 hover:text-inverted hover:underline sm:py-0"
             >{{ link.label }}</NuxtLink>
           </li>
         </ul>

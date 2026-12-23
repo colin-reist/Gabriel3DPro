@@ -6,7 +6,10 @@ import { stat } from 'node:fs/promises'
 const ALLOWED: [RegExp, string][] = [
   [/^products\/\d+\/[0-9a-f-]+(-thumb)?\.webp$/, 'image/webp'],
   [/^models\/\d+\/[0-9a-f-]+\.stl$/, 'model/stl'],
-  [/^models\/\d+\/[0-9a-f-]+\.glb$/, 'model/gltf-binary']
+  [/^models\/\d+\/[0-9a-f-]+\.glb$/, 'model/gltf-binary'],
+  [/^site\/[0-9a-f-]+\.webp$/, 'image/webp'],
+  [/^site\/[0-9a-f-]+\.stl$/, 'model/stl'],
+  [/^site\/[0-9a-f-]+\.glb$/, 'model/gltf-binary']
 ]
 
 export default defineEventHandler(async (event) => {

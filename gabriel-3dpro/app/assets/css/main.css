@@ -39,6 +39,11 @@
     --ui-radius: 0.375rem;
 
     --ui-primary: var(--ui-color-primary-600);
+    /* Teintes foncées : lisibles en texte sur fond clair (contraste 4,5:1) */
+    --ui-success: var(--ui-color-success-700);
+    --ui-warning: var(--ui-color-warning-700);
+    --ui-info: var(--ui-color-info-700);
+    --ui-error: var(--ui-color-error-700);
 
     --ui-bg: #FFFFFF;
     --ui-bg-muted: var(--ui-color-neutral-100);
@@ -87,4 +92,22 @@
 /* Lignes de couche discrètes pour les emplacements photo */
 @utility print-layers {
   background-image: repeating-linear-gradient(to bottom, transparent 0 5px, rgb(0 0 0 / 4%) 5px 6px);
+}
+
+/* Écran tactile : champs et boutons d'au moins 44 px, sinon on tape à côté */
+@media (pointer: coarse) {
+  :is(input, textarea, select, [role='combobox'], [aria-haspopup='listbox'])[data-slot='base'] {
+    min-height: 44px;
+  }
+
+  :is([role='menuitem'], [role='option']) {
+    min-height: 44px;
+    align-items: center;
+  }
+
+  :is(a, button)[data-slot='base']:not([role='combobox'], [role='checkbox'], [role='radio'], [role='switch'], [aria-haspopup='listbox']) {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
 }

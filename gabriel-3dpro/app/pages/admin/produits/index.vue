@@ -74,13 +74,52 @@ async function toggleVisibility(row: Row, isActive: boolean) {
         v-if="error"
         @retry="refresh()"
       />
+      <!-- Téléphone : une ligne par produit, tout est accessible sans défilement de côté -->
+      <ul
+        v-if="!error && filtered.length"
+        class="divide-y divide-default rounded-md border border-default md:hidden"
+      >
+        <li
+          v-for="product in filtered"
+          :key="product.id"
+          class="flex items-center gap-3 p-3"
+        >
+          <NuxtLink
+            :to="`/admin/produits/${product.id}`"
+            class="min-w-0 flex-1 py-1"
+          >
+            <span class="block font-medium text-highlighted">{{ product.name }}</span>
+            <span class="block text-sm text-muted">
+              {{ product.price === null ? 'Prix manquant' : formatPrice(product.price) }} · {{ product.inStock ? 'Disponible' : 'Épuisé' }}
+            </span>
+            <span
+              v-if="!isFinishAllowed(product.material, product.finition)"
+              class="block text-sm font-medium text-error"
+            >Finition impossible dans ce matériau</span>
+            <span
+              v-if="product.shippingFormatId === null"
+              class="block text-sm text-muted"
+            >Sans format de colis : retrait seulement</span>
+          </NuxtLink>
+          <span class="flex shrink-0 flex-col items-center gap-1 text-xs text-muted">
+            <USwitch
+              :model-value="product.isActive"
+              size="lg"
+              :aria-label="`Mettre « ${product.name} » en ligne`"
+              @update:model-value="toggleVisibility(product, $event)"
+            />
+            {{ product.isActive ? 'En ligne' : 'Masqué' }}
+          </span>
+        </li>
+      </ul>
       <UTable
-        v-else
+        v-if="!error"
         :data="filtered"
         :columns="columns"
         :loading="status === 'pending'"
         empty="Aucun produit pour l'instant. Cliquez sur « Nouveau produit » pour commencer."
         class="rounded-md border border-default"
+        :class="filtered.length ? 'max-md:hidden' : ''"
       >
         <template #name-cell="{ row }">
           <NuxtLink

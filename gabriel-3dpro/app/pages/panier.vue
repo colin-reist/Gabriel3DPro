@@ -28,8 +28,8 @@ const lineProblems = computed(() => lines.value.filter(l => l.problem).length)
 </script>
 
 <template>
-  <div class="mx-auto max-w-(--ui-container) px-4 pt-14 pb-24 sm:px-8">
-    <h1 class="text-6xl">
+  <div class="mx-auto max-w-(--ui-container) px-4 pt-8 pb-14 sm:pt-14 sm:pb-24 sm:px-8">
+    <h1 class="text-4xl sm:text-6xl">
       Panier
     </h1>
 
@@ -37,7 +37,7 @@ const lineProblems = computed(() => lines.value.filter(l => l.problem).length)
       v-if="!cart.lines.value.length"
       class="mt-8 flex flex-col items-start gap-5"
     >
-      <p class="text-[19px] text-muted">
+      <p class="text-[17px] sm:text-[19px] text-muted">
         Votre panier est vide.
       </p>
       <UButton
@@ -50,13 +50,13 @@ const lineProblems = computed(() => lines.value.filter(l => l.problem).length)
 
     <div
       v-else
-      class="mt-9 grid items-start gap-10 lg:grid-cols-[1fr_380px]"
+      class="mt-6 grid items-start gap-5 sm:mt-9 lg:gap-10 lg:grid-cols-[1fr_380px]"
     >
       <ul class="flex flex-col divide-y divide-default rounded-md border border-default bg-default">
         <li
           v-for="(line, i) in lines"
           :key="`${line.slug}-${line.color?.name}`"
-          class="flex items-start gap-4 p-4 sm:items-center"
+          class="flex items-start gap-3 p-3 sm:items-center sm:gap-4 sm:p-4"
         >
           <NuxtLink
             :to="`/boutique/${line.slug}`"
@@ -75,7 +75,7 @@ const lineProblems = computed(() => lines.value.filter(l => l.problem).length)
             <div class="min-w-0 flex-1">
               <NuxtLink
                 :to="`/boutique/${line.slug}`"
-                class="font-display text-[22px]/tight font-bold text-highlighted hover:text-primary"
+                class="font-display text-lg/tight sm:text-[22px]/tight font-bold text-highlighted hover:text-primary"
               >
                 {{ line.name }}
               </NuxtLink>
@@ -104,7 +104,7 @@ const lineProblems = computed(() => lines.value.filter(l => l.problem).length)
               </p>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
               <UInputNumber
                 :model-value="line.quantity"
                 :min="1"
@@ -115,7 +115,7 @@ const lineProblems = computed(() => lines.value.filter(l => l.problem).length)
                 @update:model-value="(q) => q && cart.setQuantity(cartIndex(line.slug, i), q)"
               />
 
-              <p class="ml-auto text-right font-semibold sm:w-24">
+              <p class="ml-auto text-right font-semibold whitespace-nowrap sm:w-24">
                 {{ line.problem ? '–' : formatPrice(line.total) }}
               </p>
 
@@ -131,7 +131,7 @@ const lineProblems = computed(() => lines.value.filter(l => l.problem).length)
         </li>
       </ul>
 
-      <aside class="flex flex-col gap-4 rounded-md border border-default bg-default p-6 lg:sticky lg:top-6">
+      <aside class="flex flex-col gap-4 rounded-md border border-default bg-default p-4 sm:p-6 lg:sticky lg:top-6">
         <h2 class="text-[28px]">
           Résumé
         </h2>

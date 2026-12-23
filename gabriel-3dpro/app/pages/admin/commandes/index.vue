@@ -63,13 +63,42 @@ const columns: TableColumn<Row>[] = [
         v-if="error"
         @retry="refresh()"
       />
+      <!-- Téléphone : une carte par ligne au lieu d'un tableau coupé -->
+      <ul
+        v-if="!error && filtered.length"
+        class="divide-y divide-default rounded-md border border-default md:hidden"
+      >
+        <li
+          v-for="order in filtered"
+          :key="order.id"
+        >
+          <NuxtLink
+            :to="`/admin/commandes/${order.id}`"
+            class="flex flex-col gap-1.5 p-3"
+          >
+            <span class="flex items-baseline justify-between gap-3">
+              <span class="font-medium text-highlighted">{{ order.firstName }} {{ order.lastName }}</span>
+              <span class="font-medium whitespace-nowrap text-highlighted">{{ formatPrice(order.total) }}</span>
+            </span>
+            <span class="flex items-center justify-between gap-3 text-sm text-muted">
+              N° {{ order.id }} · {{ formatDateTime(order.createdAt) }}
+              <UBadge
+                :label="ORDER_STATUS_LABELS[order.status]"
+                :color="ORDER_STATUS_COLORS[order.status]"
+                variant="subtle"
+              />
+            </span>
+          </NuxtLink>
+        </li>
+      </ul>
       <UTable
-        v-else
+        v-if="!error"
         :data="filtered"
         :columns="columns"
         :loading="status === 'pending'"
         :empty="orders.length ? 'Aucune commande avec ce statut.' : 'Aucune commande pour l\'instant. Elles arrivent ici depuis le panier du site.'"
         class="rounded-md border border-default"
+        :class="filtered.length ? 'max-md:hidden' : ''"
       >
         <template #id-cell="{ row }">
           <span class="text-muted">{{ row.original.id }}</span>

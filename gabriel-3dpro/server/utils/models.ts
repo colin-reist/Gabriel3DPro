@@ -38,8 +38,8 @@ export async function getProductModel(productId: number) {
   return { url: modelUrl(row.modelPath) ?? null }
 }
 
-/** Enregistre le fichier 3D, met à jour le produit et supprime l'ancien fichier */
-export async function storeProductModel(productId: number, file: { data: Buffer, filename?: string }) {
+/** Refuse un fichier 3D trop lourd ou invalide ; renvoie son extension */
+export function checkModelFile(file: { data: Buffer, filename?: string }) {
   const name = file.filename ?? 'fichier'
   const ext = /\.(glb|stl)$/i.exec(name)?.[1]?.toLowerCase()
   if (!ext) {
@@ -51,7 +51,12 @@ export async function storeProductModel(productId: number, file: { data: Buffer,
   if (!(ext === 'glb' ? isGlb(file.data) : isStl(file.data))) {
     throw createError({ status: 415, statusMessage: `« ${name} » n'est pas un fichier 3D valide` })
   }
+  return ext
+}
 
+/** Enregistre le fichier 3D, met à jour le produit et supprime l'ancien fichier */
+export async function storeProductModel(productId: number, file: { data: Buffer, filename?: string }) {
+  const ext = checkModelFile(file)
   const { products } = schema
   const db = useDb()
   const [row] = await db.select({ modelPath: products.modelPath }).from(products).where(eq(products.id, productId)).limit(1)

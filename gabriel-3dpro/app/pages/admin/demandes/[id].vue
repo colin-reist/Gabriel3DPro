@@ -72,6 +72,7 @@ function formatSize(bytes: number) {
             :color="STATUS_COLORS[request.status]"
             variant="subtle"
             size="lg"
+            class="max-sm:hidden"
           />
         </template>
       </UDashboardNavbar>

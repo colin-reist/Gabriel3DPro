@@ -177,6 +177,8 @@ const saveShipping = (event: FormSubmitEvent<ShippingSettings>) => save('shippin
           />
         </UForm>
 
+        <AdminSiteMedia />
+
         <UForm
           :schema="shippingSettingsSchema"
           :state="shipping"

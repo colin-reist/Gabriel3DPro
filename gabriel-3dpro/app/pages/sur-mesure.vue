@@ -11,6 +11,8 @@ import type { CustomRequestInput } from '#shared/schemas/custom-request'
 
 useSeoMeta({ title: 'Sur mesure' })
 
+const media = await useSiteMedia()
+
 const toast = useToast()
 
 const state = reactive<CustomRequestInput>({
@@ -62,12 +64,12 @@ function reset() {
 </script>
 
 <template>
-  <div class="mx-auto grid max-w-(--ui-container) gap-14 px-4 pt-14 pb-24 sm:px-8 lg:grid-cols-[1fr_380px]">
+  <div class="mx-auto grid max-w-(--ui-container) gap-6 px-4 lg:gap-14 pt-8 pb-14 sm:pt-14 sm:pb-24 sm:px-8 lg:grid-cols-[1fr_380px]">
     <div>
-      <h1 class="text-6xl">
+      <h1 class="text-4xl sm:text-6xl">
         Impression sur mesure
       </h1>
-      <p class="mt-3 max-w-[58ch] text-[19px] text-muted">
+      <p class="mt-3 max-w-[58ch] text-[17px] sm:text-[19px] text-muted">
         Envoyez votre fichier ou décrivez votre idée. Gabriel vous fait une offre, puis le paiement se fait sur facture QR.
       </p>
 
@@ -86,7 +88,7 @@ function reset() {
         v-else
         :schema="customRequestSchema"
         :state="state"
-        class="mt-9 flex flex-col gap-5 rounded-md border border-default bg-default p-6 sm:p-8"
+        class="mt-6 flex flex-col gap-5 sm:mt-9 rounded-md border border-default bg-default p-4 sm:p-8"
         @submit="onSubmit"
       >
         <div class="grid gap-5 sm:grid-cols-2">
@@ -211,20 +213,20 @@ function reset() {
           label="Envoyer la demande"
           size="xl"
           :loading="sending"
-          class="self-start font-display text-xl font-bold"
+          class="justify-center font-display text-xl font-bold sm:self-start"
         />
       </UForm>
     </div>
 
-    <aside class="self-start rounded-md bg-inverted p-8 text-inverted">
+    <aside class="self-start rounded-md bg-inverted p-5 text-inverted">
       <PrintedModel
-        shape="cone"
-        color="#C9963A"
+        :src="media.modele"
+        :print="false"
         :interactive="false"
-        label="Pièce en cours d'impression"
-        class="aspect-square w-full"
+        label="Exemple de modèle 3D"
+        class="hidden aspect-square w-full lg:block"
       />
-      <h2 class="mt-4 text-[28px]">
+      <h2 class="text-[22px] lg:mt-4 lg:text-[28px]">
         Comment ça se passe
       </h2>
       <ol class="mt-3 list-decimal space-y-2 pl-5 text-(--ui-color-neutral-300)">

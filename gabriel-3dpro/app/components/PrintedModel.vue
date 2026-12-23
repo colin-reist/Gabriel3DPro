@@ -89,6 +89,7 @@ async function init(el: HTMLDivElement) {
   let piece: Object3D
   let height: number
   let radiusAt: (t: number) => number
+  let boundingRadius = 0 // vrais modèles seulement : sert à les cadrer au plus juste
 
   if (props.src) {
     if (props.src.endsWith('.glb')) {
@@ -110,6 +111,7 @@ async function init(el: HTMLDivElement) {
     piece.scale.setScalar(scale)
     piece.position.set(-(box.min.x + size.x / 2) * scale, -box.min.y * scale, -(box.min.z + size.z / 2) * scale)
     height = size.y * scale
+    boundingRadius = size.length() * scale / 2
     const r = Math.max(size.x, size.z) * scale / 2
     radiusAt = () => r
   } else {
@@ -222,6 +224,13 @@ async function init(el: HTMLDivElement) {
     if (!w || !h) return
     renderer.setSize(w, h)
     camera.aspect = w / h
+    if (boundingRadius) {
+      // Le modèle entier reste visible sous tous les angles, que le cadre soit large ou haut
+      const vertical = THREE.MathUtils.degToRad(camera.fov) / 2
+      const horizontal = Math.atan(Math.tan(vertical) * camera.aspect)
+      const fit = boundingRadius / Math.sin(Math.min(vertical, horizontal))
+      camera.position.sub(target).setLength(fit).add(target)
+    }
     camera.updateProjectionMatrix()
   }
   const resizeObserver = new ResizeObserver(resize)

@@ -60,13 +60,40 @@ const columns: TableColumn<Row>[] = [
         v-if="error"
         @retry="refresh()"
       />
+      <!-- Téléphone : une carte par ligne au lieu d'un tableau coupé -->
+      <ul
+        v-if="!error && filtered.length"
+        class="divide-y divide-default rounded-md border border-default md:hidden"
+      >
+        <li
+          v-for="request in filtered"
+          :key="request.id"
+        >
+          <NuxtLink
+            :to="`/admin/demandes/${request.id}`"
+            class="flex flex-col gap-1.5 p-3"
+          >
+            <span class="flex items-baseline justify-between gap-3">
+              <span class="font-medium text-highlighted">{{ request.name }}</span>
+              <UBadge
+                :label="STATUS_LABELS[request.status]"
+                :color="STATUS_COLORS[request.status]"
+                variant="subtle"
+              />
+            </span>
+            <span class="line-clamp-2 text-sm">{{ request.excerpt }}</span>
+            <span class="text-sm text-muted">N° {{ request.id }} · {{ formatDateTime(request.createdAt) }}</span>
+          </NuxtLink>
+        </li>
+      </ul>
       <UTable
-        v-else
+        v-if="!error"
         :data="filtered"
         :columns="columns"
         :loading="status === 'pending'"
         :empty="requests.length ? 'Aucune demande avec ce statut.' : 'Aucune demande pour l\'instant. Elles arrivent ici depuis la page « Sur mesure » du site.'"
         class="rounded-md border border-default"
+        :class="filtered.length ? 'max-md:hidden' : ''"
       >
         <template #id-cell="{ row }">
           <span class="text-muted">{{ row.original.id }}</span>
