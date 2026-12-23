@@ -101,7 +101,7 @@ export async function notifyNewRequest(event: H3Event, requestId: number) {
 
   const gabriel = await shopEmail()
   await Promise.all([
-    gabriel && sendMail({
+    sendMail({
       to: gabriel,
       replyTo: request.email,
       subject: `Nouvelle demande sur mesure n° ${requestId} – ${request.name}`,

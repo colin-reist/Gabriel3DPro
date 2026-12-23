@@ -1,5 +1,4 @@
 import { createTransport } from 'nodemailer'
-import { eq } from 'drizzle-orm'
 import type { Transporter } from 'nodemailer'
 
 // Envoi d'e-mails par SMTP (boîte Infomaniak ou autre), réglé par les variables NUXT_SMTP_… du .env.
@@ -45,7 +44,5 @@ export async function sendMail(mail: Mail) {
 
 /** Adresse de Gabriel, tirée des réglages de la boutique */
 export async function shopEmail() {
-  const [row] = await useDb().select({ value: schema.settings.value }).from(schema.settings)
-    .where(eq(schema.settings.key, 'shop.email')).limit(1)
-  return row?.value || undefined
+  return (await getShopSettings()).email
 }

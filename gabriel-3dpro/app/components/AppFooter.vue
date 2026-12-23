@@ -1,3 +1,17 @@
+<script setup lang="ts">
+import { phoneLink } from '#shared/schemas/settings'
+
+const shop = await useShop()
+
+const links = [
+  { label: 'Contact', to: '/contact' },
+  { label: 'Livraison et retrait', to: '/livraison' },
+  { label: 'Conditions générales de vente', to: '/cgv' },
+  { label: 'Mentions légales', to: '/mentions-legales' },
+  { label: 'Protection des données', to: '/protection-des-donnees' }
+]
+</script>
+
 <template>
   <footer class="bg-inverted text-(--ui-color-neutral-300)">
     <div class="print-bed h-2" />
@@ -16,35 +30,32 @@
         </p>
         <p>
           <a
-            href="mailto:gabrielferrara.3dpro@gmail.com"
+            :href="`mailto:${shop.email}`"
             class="text-inverted underline"
-          >gabrielferrara.3dpro@gmail.com</a>
+          >{{ shop.email }}</a>
         </p>
-        <p>
+        <p v-if="shop.phone">
           <a
-            href="tel:+41793562127"
+            :href="phoneLink(shop.phone)"
             class="text-inverted underline"
-          >079 356 21 27</a>
+          >{{ shop.phone }}</a>
         </p>
       </div>
       <div>
         <p class="mb-2 font-semibold text-inverted">
           Infos
         </p>
-        <!-- Autres pages à créer quand Gabriel aura fourni les textes -->
-        <p>
-          <span>Livraison et retrait</span>
-        </p>
-        <p>
-          <NuxtLink
-            to="/cgv"
-            class="hover:text-inverted hover:underline"
-          >CGV</NuxtLink> ·
-          <span>Mentions légales</span>
-        </p>
-        <p>
-          <span>Protection des données</span>
-        </p>
+        <ul class="flex flex-col gap-1">
+          <li
+            v-for="link in links"
+            :key="link.to"
+          >
+            <NuxtLink
+              :to="link.to"
+              class="hover:text-inverted hover:underline"
+            >{{ link.label }}</NuxtLink>
+          </li>
+        </ul>
       </div>
     </div>
     <div class="mx-auto max-w-(--ui-container) border-t border-(--ui-color-neutral-700) px-4 pt-4 pb-7 text-sm text-(--ui-color-neutral-400) sm:px-8">

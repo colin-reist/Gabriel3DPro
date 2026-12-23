@@ -14,7 +14,15 @@ const product = data.value
 
 const { data: allProducts } = await useFetch('/api/products', { default: () => [] })
 
-useSeoMeta({ title: product.name, description: product.description })
+const url = useRequestURL()
+const shareImage = product.images[0] ? new URL(product.images[0].src, url.origin).href : undefined
+useSeoMeta({
+  title: product.name,
+  description: product.description,
+  ogTitle: product.name,
+  ogDescription: product.description,
+  ogImage: shareImage
+})
 
 // undefined si le produit n'a pas de coloris au choix (ex. pièce en plusieurs couleurs)
 const color = ref(product.colors.find(c => c.available) ?? product.colors[0])
@@ -275,7 +283,7 @@ function addToCart() {
               Paiement
             </dt>
             <dd class="mt-0.5 text-muted">
-              TWINT, carte, Apple Pay, Google Pay.
+              TWINT ou facture : Gabriel vous envoie les informations de paiement après la commande.
             </dd>
           </div>
         </dl>

@@ -34,7 +34,7 @@ const links = computed<NavigationMenuItem[]>(() => [
     to: '/admin/demandes',
     badge: newRequests.value ? { label: String(newRequests.value), color: 'info' } : undefined
   },
-  { label: 'Réglages', icon: 'i-lucide-settings', badge: 'bientôt', disabled: true }
+  { label: 'Réglages', icon: 'i-lucide-settings', to: '/admin/reglages' }
 ])
 
 async function logout() {

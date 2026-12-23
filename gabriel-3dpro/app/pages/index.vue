@@ -9,7 +9,7 @@ const featured = computed(() => (products.value ?? []).filter(p => p.inStock).sl
 
 const steps = [
   { title: 'Choisissez', text: 'Un objet de la boutique, ou votre propre fichier (STL, STEP, 3MF…) pour une pièce sur mesure.' },
-  { title: 'Payez', text: 'TWINT ou carte pour la boutique. Pour le sur mesure, un devis puis une facture QR.' },
+  { title: 'Payez', text: 'TWINT ou facture pour la boutique. Pour le sur mesure, un devis puis une facture QR.' },
   { title: 'Recevez', text: 'Par la Poste en Suisse et à l\'étranger, ou à retirer sur place, sans frais.' }
 ]
 

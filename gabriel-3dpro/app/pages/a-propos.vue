@@ -1,5 +1,11 @@
 <script setup lang="ts">
 useSeoMeta({ title: 'À propos' })
+
+const shop = await useShop()
+
+// Texte affiché tant que Gabriel n'a pas écrit sa présentation dans Réglages
+const DEFAULT_ABOUT = `Gabriel Ferrara imprime en 3D des objets utiles et décoratifs, ainsi que des pièces sur mesure pour les particuliers et les entreprises.
+Chaque pièce est imprimée à la commande en Suisse, contrôlée, puis envoyée par la Poste ou remise en main propre.`
 </script>
 
 <template>
@@ -8,10 +14,8 @@ useSeoMeta({ title: 'À propos' })
       <h1 class="text-6xl">
         À propos
       </h1>
-      <!-- Texte provisoire : à remplacer par la présentation de Gabriel -->
-      <p class="mt-5 max-w-[56ch] text-[19px] text-muted">
-        Gabriel Ferrara imprime en 3D des objets utiles et décoratifs, ainsi que des pièces sur mesure pour les particuliers et les entreprises.
-        Chaque pièce est imprimée à la commande en Suisse, contrôlée, puis envoyée par la Poste ou remise en main propre.
+      <p class="mt-5 max-w-[56ch] text-[19px] whitespace-pre-line text-muted">
+        {{ shop.about || DEFAULT_ABOUT }}
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
         <UButton
@@ -21,7 +25,7 @@ useSeoMeta({ title: 'À propos' })
           class="font-display text-xl font-bold"
         />
         <UButton
-          to="mailto:gabrielferrara.3dpro@gmail.com"
+          :to="`mailto:${shop.email}`"
           label="Écrire à Gabriel"
           color="neutral"
           variant="outline"

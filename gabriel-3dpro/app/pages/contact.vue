@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { phoneLink } from '#shared/schemas/settings'
+
 useSeoMeta({ title: 'Contact' })
+
+const shop = await useShop()
 </script>
 
 <template>
@@ -12,7 +16,7 @@ useSeoMeta({ title: 'Contact' })
     </p>
     <div class="mt-9 grid gap-4 sm:grid-cols-3">
       <a
-        href="mailto:gabrielferrara.3dpro@gmail.com"
+        :href="`mailto:${shop.email}`"
         class="rounded-md border border-default bg-default p-6 hover:border-accented"
       >
         <UIcon
@@ -20,10 +24,11 @@ useSeoMeta({ title: 'Contact' })
           class="size-6 text-primary"
         />
         <h2 class="mt-3 text-2xl">E-mail</h2>
-        <p class="text-muted">gabrielferrara.3dpro@gmail.com</p>
+        <p class="text-muted">{{ shop.email }}</p>
       </a>
       <a
-        href="tel:+41793562127"
+        v-if="shop.phone"
+        :href="phoneLink(shop.phone)"
         class="rounded-md border border-default bg-default p-6 hover:border-accented"
       >
         <UIcon
@@ -31,7 +36,7 @@ useSeoMeta({ title: 'Contact' })
           class="size-6 text-primary"
         />
         <h2 class="mt-3 text-2xl">Téléphone</h2>
-        <p class="text-muted">079 356 21 27</p>
+        <p class="text-muted">{{ shop.phone }}</p>
       </a>
       <div class="rounded-md border border-default bg-default p-6">
         <UIcon

@@ -78,7 +78,7 @@ export async function notifyNewOrder(event: H3Event, orderId: number, pickupAddr
 
   const gabriel = await shopEmail()
   await Promise.all([
-    gabriel && sendMail({
+    sendMail({
       to: gabriel,
       replyTo: order.email,
       subject: `Nouvelle commande n° ${orderId} – ${name} – ${formatPrice(order.total)}`,

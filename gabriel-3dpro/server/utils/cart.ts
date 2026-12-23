@@ -43,7 +43,7 @@ const cents = (value: number) => Math.round(value * 100)
 
 export async function quoteCart(lines: CartLine[], delivery: { mode: DeliveryMode, country: string } = { mode: 'economy', country: 'CH' }): Promise<Quote> {
   const db = useDb()
-  const { products, shippingFormats, shippingRates, settings } = schema
+  const { products, shippingFormats, shippingRates } = schema
   const problems: string[] = []
 
   // Mêmes données que la boutique (prix, coloris disponibles, photos)
@@ -121,11 +121,12 @@ export async function quoteCart(lines: CartLine[], delivery: { mode: DeliveryMod
   const shipping = options.find(o => o.mode === delivery.mode)?.price ?? null
 
   if (counted.length && delivery.mode !== 'pickup') {
-    if (!parcel) problems.push('Ce colis est trop lourd pour un envoi postal : choisissez le retrait sur place ou contactez Gabriel')
+    if (!formats.length) problems.push('L\'envoi postal n\'est pas disponible pour le moment : choisissez le retrait sur place ou contactez Gabriel')
+    else if (!parcel) problems.push('Ce colis est trop lourd pour un envoi postal : choisissez le retrait sur place ou contactez Gabriel')
     else if (shipping === null) problems.push('Pas de tarif d\'envoi pour cette destination : choisissez un autre service ou contactez Gabriel')
   }
 
-  const [address] = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, 'shop.address')).limit(1)
+  const { address } = await getShopSettings()
 
   return {
     lines: quoteLines,
@@ -136,7 +137,7 @@ export async function quoteCart(lines: CartLine[], delivery: { mode: DeliveryMod
     mode: delivery.mode,
     shipping,
     total: shipping === null ? null : (cents(subtotal) + cents(shipping)) / 100,
-    pickupAddress: address?.value ?? '',
+    pickupAddress: address,
     problems
   }
 }

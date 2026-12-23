@@ -10,6 +10,12 @@ export const DELIVERY_LABELS: Record<DeliveryMode, string> = {
   pickup: 'Retrait sur place'
 }
 
+export const ZONE_LABELS: Record<ShippingZone, string> = {
+  CH: 'Suisse et Liechtenstein',
+  EU: 'Union européenne',
+  WORLD: 'Autres pays'
+}
+
 // Le Liechtenstein est desservi par la Poste suisse au tarif national
 const DOMESTIC = ['CH', 'LI']
 
