@@ -58,7 +58,7 @@ Jamais commité (il est dans `.gitignore`). Modèle complet : `.env.example`.
 
 ```bash
 NUXT_DATABASE_URL=mysql://UTILISATEUR:MOT_DE_PASSE@HOTE:3306/NOM_DE_LA_BASE
-NUXT_SESSION_PASSWORD=   # 32 caractères au moins : openssl rand -hex 32
+NUXT_APP_SECRET=   # clé des sessions de l'admin : openssl rand -hex 32
 NUXT_UPLOAD_DIR=/chemin/absolu/gabriel-dev-data/uploads
 NUXT_SITE_ACCESS_USER=gabriel
 NUXT_SITE_ACCESS_PASSWORD=   # mot de passe demandé par le navigateur pour voir la dev
@@ -70,7 +70,7 @@ NUXT_SMTP_PASS=
 NUXT_SMTP_FROM=
 ```
 
-🔐 À enregistrer dans Proton Pass : mot de passe de la base, `NUXT_SESSION_PASSWORD`, `NUXT_SITE_ACCESS_PASSWORD`.
+🔐 À enregistrer dans Proton Pass : mot de passe de la base, `NUXT_APP_SECRET`, `NUXT_SITE_ACCESS_PASSWORD`.
 
 ## 5. Réglages Node.js du site (tableau de bord du site → Paramètres avancés → Node.js)
 
