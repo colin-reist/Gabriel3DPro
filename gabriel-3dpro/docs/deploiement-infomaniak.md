@@ -110,13 +110,24 @@ npm run admin:create
 Pousser sur `main`, puis dans le tableau de bord du site : relancer la construction et redémarrer.
 La commande de construction fait le `git pull`, installe exactement le `package-lock.json` (`npm ci`) et compile.
 
-## 8. Le jour où le site remplace l'ancien
+## 8. Remplacer l'ancien site (gabrielferrara-3dpro.ch)
 
-1. Admin → Réglages : coordonnées, présentation, CGV et tarifs d'envoi remplis.
-2. `.env` : remplir les `NUXT_SMTP_…` (sans eux, aucun e-mail ne part), mettre `NUXT_SITE_URL` à l'adresse définitive,
-   ajouter `NUXT_SITE_INDEXABLE=true` et retirer `NUXT_SITE_ACCESS_PASSWORD`, puis redémarrer.
-   Sans cette variable, toutes les pages répondent `noindex` et n'apparaissent jamais dans Google.
-3. Vérifier `/robots.txt` et `/sitemap.xml`, puis passer une commande test complète et vérifier que les **deux** e-mails arrivent (client et Gabriel).
+Rien n'est supprimé : l'ancien site est déplacé sur `ancien.gabrielferrara-3dpro.ch`, ce qui permet de revenir en arrière.
+Ne jamais supprimer le domaine ni sa zone DNS.
+
+1. **Sauvegarder** l'ancienne base, la nouvelle, et les fichiers de l'ancien site.
+2. **Préparer** : masquer les produits de test, noter les commandes arrivées sur l'ancien site depuis la copie de la base.
+3. **Ancien site** → Domaines : ajouter `ancien.gabrielferrara-3dpro.ch` (avec SSL), le définir comme domaine principal,
+   puis délier `gabrielferrara-3dpro.ch` et `www`.
+4. **Nouveau site** → Domaines : ajouter `gabrielferrara-3dpro.ch` avec `www`, mise à jour DNS et SSL cochées,
+   puis le définir comme domaine principal.
+5. **`.env`** : `NUXT_SITE_URL=https://gabrielferrara-3dpro.ch`, `NUXT_SITE_INDEXABLE=true`, `NUXT_SMTP_…` remplis,
+   pas de `NUXT_SITE_ACCESS_PASSWORD`. Redémarrer.
+   Avec `NUXT_SITE_INDEXABLE=true`, les commandes restent bloquées tant que les CGV sont vides.
+6. **Vérifier** : accueil, `www`, `/admin`, `/robots.txt`, `/sitemap.xml`, puis une commande test avec les **deux** e-mails.
+7. **Délier `new.gabrielferrara-3dpro.ch`** quand tout marche.
+
+Retour en arrière : faire les étapes 3 et 4 dans l'autre sens.
 
 ## En cas de problème
 

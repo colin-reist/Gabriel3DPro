@@ -48,7 +48,13 @@ export default defineNuxtConfig({
 
   // L'admin ne doit jamais apparaître dans Google
   routeRules: {
-    '/admin/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } }
+    '/admin/**': { headers: { 'X-Robots-Tag': 'noindex, nofollow' } },
+    // Adresses de l'ancien site PHP : favoris, liens et résultats Google
+    '/index.html': { redirect: { to: '/', statusCode: 301 } },
+    '/index.php': { redirect: { to: '/', statusCode: 301 } },
+    '/produit.html': { redirect: { to: '/boutique', statusCode: 301 } },
+    '/confirmer.php': { redirect: { to: '/sur-mesure', statusCode: 301 } },
+    '/admin.php': { redirect: { to: '/admin', statusCode: 302 } }
   },
 
   compatibilityDate: '2026-06-30',
