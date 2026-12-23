@@ -164,3 +164,39 @@ export const customRequestFiles = mysqlTable('custom_request_files', {
   sizeBytes: int('size_bytes').notNull(),
   createdAt: timestamp('created_at').defaultNow()
 })
+
+// ---------- Commandes de la boutique (06-commandes.sql) ----------
+
+export const shopOrders = mysqlTable('shop_orders', {
+  id: int('id').autoincrement().primaryKey(),
+  firstName: varchar('first_name', { length: 80 }).notNull(),
+  lastName: varchar('last_name', { length: 80 }).notNull(),
+  email: varchar('email', { length: 254 }).notNull(),
+  phone: varchar('phone', { length: 30 }),
+  street: varchar('street', { length: 150 }),
+  zip: varchar('zip', { length: 12 }),
+  city: varchar('city', { length: 100 }),
+  country: char('country', { length: 2 }).notNull().default('CH'),
+  deliveryMode: mysqlEnum('delivery_mode', ['economy', 'priority', 'pickup']).notNull(),
+  parcel: varchar('parcel', { length: 100 }),
+  subtotalCents: int('subtotal_cents').notNull(),
+  shippingCents: int('shipping_cents').notNull(),
+  totalCents: int('total_cents').notNull(),
+  notes: text('notes'),
+  status: mysqlEnum('status', ['en_attente', 'payee', 'en_impression', 'prete', 'terminee', 'annulee']).notNull().default('en_attente'),
+  adminNotes: text('admin_notes'),
+  createdAt: timestamp('created_at').defaultNow(),
+  updatedAt: timestamp('updated_at').defaultNow().onUpdateNow()
+})
+
+export const shopOrderItems = mysqlTable('shop_order_items', {
+  id: int('id').autoincrement().primaryKey(),
+  orderId: int('order_id').notNull().references(() => shopOrders.id, { onDelete: 'cascade' }),
+  productSlug: varchar('product_slug', { length: 160 }).notNull(),
+  productName: varchar('product_name', { length: 150 }).notNull(),
+  material: varchar('material', { length: 150 }),
+  finish: varchar('finish', { length: 120 }),
+  color: varchar('color', { length: 80 }),
+  quantity: int('quantity').notNull(),
+  unitPriceCents: int('unit_price_cents').notNull()
+})

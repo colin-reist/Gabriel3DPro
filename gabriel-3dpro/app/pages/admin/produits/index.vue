@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { isFinishAllowed } from '#shared/finishes'
 import type { TableColumn } from '@nuxt/ui'
 
 definePageMeta({ layout: 'admin', middleware: 'admin' })
@@ -85,6 +86,12 @@ async function toggleVisibility(row: Row, isActive: boolean) {
           </NuxtLink>
           <p class="text-sm text-muted">
             {{ [row.original.material, row.original.finition].filter(Boolean).join(' · ') }}
+          </p>
+          <p
+            v-if="!isFinishAllowed(row.original.material, row.original.finition)"
+            class="text-sm font-medium text-error"
+          >
+            Finition impossible dans ce matériau : non commandable
           </p>
         </template>
 

@@ -14,9 +14,20 @@ const { data: requests } = await useFetch('/api/admin/requests', {
 })
 const newRequests = computed(() => requests.value.filter(r => r.status === 'nouvelle').length)
 
+const { data: pendingOrders } = await useFetch('/api/admin/orders/pending', {
+  key: 'admin-pending-orders',
+  default: () => ({ count: 0 }),
+  watch: [() => route.path]
+})
+
 const links = computed<NavigationMenuItem[]>(() => [
   { label: 'Produits', icon: 'i-lucide-package', to: '/admin/produits' },
-  { label: 'Commandes', icon: 'i-lucide-receipt', badge: 'bientôt', disabled: true },
+  {
+    label: 'Commandes',
+    icon: 'i-lucide-receipt',
+    to: '/admin/commandes',
+    badge: pendingOrders.value.count ? { label: String(pendingOrders.value.count), color: 'warning' } : undefined
+  },
   {
     label: 'Sur mesure',
     icon: 'i-lucide-ruler',

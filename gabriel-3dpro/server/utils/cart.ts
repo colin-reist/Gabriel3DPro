@@ -1,4 +1,5 @@
 import { and, asc, eq, inArray } from 'drizzle-orm'
+import { isFinishAllowed } from '#shared/finishes'
 import type { CartLine } from '#shared/schemas/order'
 import { DELIVERY_LABELS, zoneFor } from '#shared/shipping'
 import type { DeliveryMode, ShippingService, ShippingZone } from '#shared/shipping'
@@ -9,6 +10,8 @@ import type { DeliveryMode, ShippingService, ShippingZone } from '#shared/shippi
 export interface QuoteLine {
   slug: string
   name: string
+  material: string
+  finish: string
   color: { name: string, hex: string } | null
   quantity: number
   unitPrice: number
@@ -54,17 +57,21 @@ export async function quoteCart(lines: CartLine[], delivery: { mode: DeliveryMod
   const quoteLines: QuoteLine[] = lines.map((line) => {
     const product = catalog.find(p => p.slug === line.slug)
     if (!product) {
-      return { ...line, name: line.slug, color: null, unitPrice: 0, total: 0, thumb: null, problem: 'Ce produit n\'est plus en vente' }
+      return { ...line, name: line.slug, material: '', finish: '', color: null, unitPrice: 0, total: 0, thumb: null, problem: 'Ce produit n\'est plus en vente' }
     }
     const color = product.colors.find(c => c.name === line.color) ?? null
     let problem: string | null = null
     if (product.colors.length && !color) problem = 'Ce coloris n\'est plus proposé'
     else if (color && !color.available) problem = `Coloris ${color.name} épuisé pour le moment`
     else if (!product.inStock) problem = 'Épuisé pour le moment'
+    // Fiche mal réglée (ex. PLA lissé) : on ne vend pas une pièce impossible à fabriquer
+    else if (!isFinishAllowed(product.material, product.finish)) problem = 'Cette finition n\'est pas possible dans ce matériau, contactez Gabriel'
 
     return {
       slug: product.slug,
       name: product.name,
+      material: product.material,
+      finish: product.finish,
       color: color ? { name: color.name, hex: color.hex } : null,
       quantity: line.quantity,
       unitPrice: product.price,

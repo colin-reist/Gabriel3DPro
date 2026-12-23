@@ -13,20 +13,7 @@ import type { RequestStatus } from '#shared/schemas/custom-request'
 const { customRequests, customRequestFiles } = schema
 
 // Anti-spam : 5 demandes par heure et par adresse IP
-const RATE_LIMIT = 5
-const RATE_WINDOW_MS = 60 * 60 * 1000
-const recent = new Map<string, number[]>()
-
-export function checkRequestRateLimit(event: H3Event) {
-  const ip = getRequestIP(event, { xForwardedFor: true }) ?? 'inconnue'
-  const now = Date.now()
-  const times = (recent.get(ip) ?? []).filter(t => now - t < RATE_WINDOW_MS)
-  if (times.length >= RATE_LIMIT) {
-    throw createError({ status: 429, statusMessage: 'Trop de demandes envoyées. Réessayez dans une heure ou écrivez directement à Gabriel.' })
-  }
-  times.push(now)
-  recent.set(ip, times)
-}
+export const checkRequestRateLimit = createRateLimiter(5, 'Trop de demandes envoyées. Réessayez dans une heure ou écrivez directement à Gabriel.')
 
 export interface UploadedFile { data: Buffer, filename?: string }
 

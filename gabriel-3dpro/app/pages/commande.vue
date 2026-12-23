@@ -26,7 +26,7 @@ const state = reactive<CheckoutInput>({
 })
 
 // Le récapitulatif suit le service et le pays choisis
-const { data: quote, status } = await useFetch('/api/cart/quote', {
+const { data: quote, status, refresh } = await useFetch('/api/cart/quote', {
   method: 'POST',
   body: computed(() => ({ lines: cart.lines.value, delivery: { mode: state.mode, country: state.country } })),
   watch: [cart.lines, () => state.mode, () => state.country]
@@ -51,17 +51,30 @@ const shipsByPost = computed(() => state.mode !== 'pickup')
 const abroad = computed(() => shipsByPost.value && quote.value?.zone !== 'CH')
 
 const submitting = ref(false)
-const ready = ref(false)
+// Copie de la commande passée : le panier est vidé, mais la confirmation garde le détail
+const placed = ref<{ id: number, email: string, total: number, pickupAddress: string | null } | null>(null)
 
 async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
+  const total = quote.value?.total
+  if (total === null || total === undefined) return
   submitting.value = true
   try {
-    await $fetch('/api/checkout', { method: 'POST', body: { lines: cart.lines.value, customer: event.data } })
-    ready.value = true
+    const { id } = await $fetch('/api/checkout', {
+      method: 'POST',
+      body: { lines: cart.lines.value, customer: event.data, expectedTotal: total }
+    })
+    placed.value = {
+      id,
+      email: event.data.email,
+      total,
+      pickupAddress: event.data.mode === 'pickup' ? quote.value?.pickupAddress || 'adresse communiquée par e-mail' : null
+    }
+    cart.clear()
     window.scrollTo({ top: 0, behavior: 'smooth' })
   } catch (e) {
     const data = (e as { data?: { statusMessage?: string } }).data
     toast.add({ title: 'Commande impossible', description: data?.statusMessage ?? 'Réessayez dans un instant.', color: 'error' })
+    await refresh() // prix ou disponibilité à jour dans le récapitulatif
   } finally {
     submitting.value = false
   }
@@ -75,22 +88,36 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
       class="mb-4"
     />
     <h1 class="text-6xl">
-      Commande
+      {{ placed ? 'Merci pour votre commande' : 'Commande' }}
     </h1>
 
-    <div class="mt-9 grid items-start gap-10 lg:grid-cols-[1fr_380px]">
-      <UAlert
-        v-if="ready"
-        color="success"
-        variant="subtle"
-        icon="i-lucide-check"
-        title="Tout est prêt pour le paiement"
-        description="Vos coordonnées et le montant sont vérifiés. Le paiement en ligne (TWINT, carte) n'est pas encore activé : il sera branché à l'étape suivante du site."
-        :actions="[{ label: 'Modifier mes informations', color: 'success', variant: 'outline', onClick: () => { ready = false } }]"
+    <section
+      v-if="placed"
+      class="mt-9 flex max-w-[60ch] flex-col gap-4"
+    >
+      <p class="font-display text-[28px] font-bold">
+        Commande n° {{ placed.id }} · {{ formatPrice(placed.total) }}
+      </p>
+      <p>
+        Gabriel vous envoie les informations de paiement (TWINT ou facture) à l'adresse
+        <strong class="font-semibold">{{ placed.email }}</strong>.
+      </p>
+      <p v-if="placed.pickupAddress">
+        Retrait sur place : {{ placed.pickupAddress }}.
+      </p>
+      <UButton
+        to="/boutique"
+        label="Retour à la boutique"
+        size="lg"
+        class="self-start"
       />
+    </section>
 
+    <div
+      v-else
+      class="mt-9 grid items-start gap-10 lg:grid-cols-[1fr_380px]"
+    >
       <UForm
-        v-else
         :schema="checkoutSchema"
         :state="state"
         class="flex flex-col gap-8"
@@ -261,9 +288,12 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
               </template>
             </UCheckbox>
           </UFormField>
+          <p class="text-sm text-muted">
+            Vous ne payez rien maintenant : Gabriel vous envoie les informations de paiement (TWINT ou facture) par e-mail.
+          </p>
           <UButton
             type="submit"
-            label="Continuer vers le paiement"
+            label="Passer la commande"
             size="xl"
             :loading="submitting"
             :disabled="status === 'pending' || !!quote?.problems.length"

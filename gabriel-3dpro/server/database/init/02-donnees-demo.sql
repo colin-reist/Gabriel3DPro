@@ -33,9 +33,9 @@ INSERT INTO `products`
   (`id`, `name`, `slug`, `material`, `finition_id`, `description`, `price`, `price_cents`, `old_price_cents`, `price_note`, `badge`, `badge_type`, `shipping_format_id`, `weight_g`, `sort_order`, `is_active`, `in_stock`)
 VALUES
 (1, 'Support téléphone bureau', 'support-telephone-bureau', 'PLA', 1, 'Support de bureau ajustable pour smartphone. Stable et compact, imprimé en PLA rigide.', 'CHF 8.–', 800, NULL, NULL, 'Nouveau', 'new', 1, 120, 1, 1, 1),
-(2, 'Boîtier électronique', 'boitier-electronique', 'PLA', 3, 'Boîtier de protection pour montages électroniques, avec couvercle à clipser.', 'CHF 15.–', 1500, NULL, 'selon taille', NULL, '', 1, 250, 2, 1, 1),
+(2, 'Boîtier électronique', 'boitier-electronique', 'ASA / ABS', 3, 'Boîtier de protection pour montages électroniques, avec couvercle à clipser.', 'CHF 15.–', 1500, NULL, 'selon taille', NULL, '', 1, 250, 2, 1, 1),
 (3, 'Pieds de meuble antidérapants', 'pieds-meuble-antiderapants', 'TPU Flexible', 4, 'Pieds souples qui protègent le sol et empêchent le meuble de glisser.', 'CHF 6.–', 600, NULL, 'le lot', NULL, '', 1, 60, 3, 1, 0),
-(4, 'Vase décoratif', 'vase-decoratif', 'PETG', 2, 'Vase aux courbes douces, étanche grâce au lissage. Pour fleurs fraîches ou séchées.', 'CHF 20.–', 2000, NULL, NULL, 'Nouveau', 'new', 2, 400, 4, 1, 1),
+(4, 'Vase décoratif', 'vase-decoratif', 'ASA / ABS', 2, 'Vase aux courbes douces, étanche grâce au lissage. Pour fleurs fraîches ou séchées.', 'CHF 20.–', 2000, NULL, NULL, 'Nouveau', 'new', 2, 400, 4, 1, 1),
 (5, 'Coque de protection', 'coque-protection', 'TPU Flexible', 4, 'Coque souple adaptée à votre appareil. Indiquez le modèle lors de la commande.', 'CHF 12.–', 1200, NULL, 'selon modèle', NULL, '', 1, 50, 5, 1, 1),
 (6, 'Figurine décorative', 'figurine-decorative', 'PLA', 1, 'Petite figurine à poser sur une étagère ou un bureau.', 'CHF 10.–', 1000, 1200, NULL, '–17 %', 'promo', 1, 90, 6, 1, 1);
 

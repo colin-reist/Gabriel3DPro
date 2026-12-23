@@ -15,8 +15,8 @@ const steps = [
 
 const finishes = [
   { key: 'standard', title: 'Standard', text: 'Les couches restent visibles. Pour les prototypes et les pièces fonctionnelles.' },
-  { key: 'lissee', title: 'Lissée', text: 'Lissage chimique : surface brillante, la pièce devient étanche.' },
-  { key: 'sablee', title: 'Sablée', text: 'Rendu mat et légèrement rugueux, qui cache les lignes de couche.' }
+  { key: 'lissee', title: 'Lissée', text: 'Lissage chimique : surface brillante, la pièce devient étanche. Uniquement en ABS ou ASA.' },
+  { key: 'sablee', title: 'Sablée', text: 'Rendu mat et légèrement rugueux, qui cache les lignes de couche. Uniquement en ABS ou ASA.' }
 ] as const
 </script>
 

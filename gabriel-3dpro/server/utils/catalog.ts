@@ -1,5 +1,6 @@
 import { and, asc, eq, inArray } from 'drizzle-orm'
-import type { Finish, Material, ModelShape, Product } from '#shared/types/catalog'
+import { finishKeyFor } from '#shared/finishes'
+import type { Material, ModelShape, Product } from '#shared/types/catalog'
 
 const { products, finitions, coloris, productColoris, productImages, materials } = schema
 
@@ -10,13 +11,6 @@ function shapeFor(slug: string): ModelShape {
   let hash = 0
   for (const char of slug) hash = (hash * 31 + char.charCodeAt(0)) >>> 0
   return SHAPES[hash % SHAPES.length]!
-}
-
-function finishKeyFor(name: string | null): Finish {
-  const n = (name ?? '').toLowerCase()
-  if (n.includes('liss')) return 'lissee'
-  if (n.includes('sabl')) return 'sablee'
-  return 'standard'
 }
 
 /** Produits actifs de la boutique, dans l'ordre choisi par Gabriel */

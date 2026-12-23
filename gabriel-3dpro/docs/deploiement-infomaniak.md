@@ -85,10 +85,11 @@ Redémarrer le site après chaque changement de réglage.
 
 ## 6. Données (une seule fois, après la copie)
 
-Dans phpMyAdmin, ouvrir la **nouvelle** base et importer **uniquement** ces deux scripts de `server/database/init/`, dans l'ordre :
+Dans phpMyAdmin, ouvrir la **nouvelle** base et importer **uniquement** ces trois scripts de `server/database/init/`, dans l'ordre :
 
 1. `01-extension.sql`
 2. `05-demandes-sur-mesure.sql`
+3. `06-commandes.sql`
 
 ⛔ **Ne jamais lancer `00`, `02`, `03` ni `04` ici** : `00` est l'ancien schéma, les autres sont des données de démo
 qui se mélangeraient aux vraies données. Ne pas copier non plus les photos et modèles de démo.

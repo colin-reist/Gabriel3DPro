@@ -1,4 +1,5 @@
 import { asc, eq } from 'drizzle-orm'
+import { FINISH_RULE, isFinishAllowed } from '#shared/finishes'
 import { slugify } from '#shared/schemas/product'
 import type { ProductInput } from '#shared/schemas/product'
 
@@ -37,6 +38,14 @@ export async function getAdminProduct(id: number): Promise<ProductInput & { id: 
   }
 }
 
+/** Refuse une pièce lissée ou sablée dans un matériau qui ne le permet pas */
+export async function assertFinishAllowed(material: string | null, finitionId: number | null) {
+  if (finitionId === null) return
+  const [finition] = await useDb().select({ name: schema.finitions.name }).from(schema.finitions)
+    .where(eq(schema.finitions.id, finitionId)).limit(1)
+  if (!isFinishAllowed(material, finition?.name)) throw createError({ status: 422, statusMessage: FINISH_RULE })
+}
+
 /** Crée ou met à jour un produit et ses coloris, en une seule transaction */
 export async function saveAdminProduct(input: ProductInput, id?: number) {
   const db = useDb()
@@ -46,6 +55,8 @@ export async function saveAdminProduct(input: ProductInput, id?: number) {
   if (sameSlug && sameSlug.id !== id) {
     throw createError({ status: 409, statusMessage: 'Cette adresse de page est déjà utilisée par un autre produit' })
   }
+
+  await assertFinishAllowed(input.material, input.finitionId)
 
   const priceCents = Math.round(input.price * 100)
   const discount = input.oldPrice ? Math.round((1 - input.price / input.oldPrice) * 100) : 0

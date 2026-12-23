@@ -1,0 +1,155 @@
+import { count, desc, eq, sum } from 'drizzle-orm'
+import type { H3Event } from 'h3'
+import type { OrderStatus } from '#shared/order-status'
+import type { CheckoutData } from '#shared/schemas/order'
+import { DELIVERY_LABELS } from '#shared/shipping'
+
+// Commandes de la boutique : enregistrement, e-mails et suivi dans l'admin.
+// Le paiement en ligne n'est pas encore branché : une commande arrive « en attente de paiement »
+// et Gabriel envoie lui-même les informations de paiement au client.
+
+const { shopOrders, shopOrderItems } = schema
+
+const toCents = (chf: number) => Math.round(chf * 100)
+
+export const checkOrderRateLimit = createRateLimiter(10, 'Trop de commandes envoyées. Réessayez dans une heure ou écrivez directement à Gabriel.')
+
+/** Enregistre la commande et ses articles, à partir du devis calculé par le serveur */
+export async function createOrder(customer: CheckoutData, quote: Quote) {
+  const { shipping, total } = quote
+  if (quote.problems.length || shipping === null || total === null) {
+    throw createError({ status: 409, statusMessage: 'Commande impossible' })
+  }
+  const byPost = customer.mode !== 'pickup'
+
+  return await useDb().transaction(async (tx) => {
+    const [result] = await tx.insert(shopOrders).values({
+      firstName: customer.firstName,
+      lastName: customer.lastName,
+      email: customer.email,
+      phone: customer.phone || null,
+      street: byPost ? customer.street : null,
+      zip: byPost ? customer.zip : null,
+      city: byPost ? customer.city : null,
+      country: customer.country,
+      deliveryMode: customer.mode,
+      parcel: byPost ? quote.parcel : null,
+      subtotalCents: toCents(quote.subtotal),
+      shippingCents: toCents(shipping),
+      totalCents: toCents(total),
+      notes: customer.notes || null
+    })
+    await tx.insert(shopOrderItems).values(quote.lines.map(line => ({
+      orderId: result.insertId,
+      productSlug: line.slug,
+      productName: line.name,
+      material: line.material || null,
+      finish: line.finish || null,
+      color: line.color?.name ?? null,
+      quantity: line.quantity,
+      unitPriceCents: toCents(line.unitPrice)
+    })))
+    return result.insertId
+  })
+}
+
+/** Prévient Gabriel et confirme la commande au client (sans bloquer si l'envoi échoue) */
+export async function notifyNewOrder(event: H3Event, orderId: number, pickupAddress: string) {
+  const order = await getOrder(orderId)
+  const origin = getRequestURL(event, { xForwardedHost: true, xForwardedProto: true }).origin
+  const name = `${order.firstName} ${order.lastName}`
+
+  const details = [
+    ...order.items.map((i) => {
+      const options = [i.material, i.finish, i.color].filter(Boolean).join(', ')
+      return `- ${i.quantity} × ${i.name}${options ? ` (${options})` : ''} : ${formatPrice(i.total)}`
+    }),
+    '',
+    `Sous-total : ${formatPrice(order.subtotal)}`,
+    `${DELIVERY_LABELS[order.deliveryMode]} : ${order.shipping ? formatPrice(order.shipping) : 'gratuit'}`,
+    `Total : ${formatPrice(order.total)}`,
+    '',
+    order.deliveryMode === 'pickup'
+      ? `Retrait sur place : ${pickupAddress || 'adresse communiquée par e-mail'}`
+      : `Livraison :\n${name}\n${order.street}\n${order.country}-${order.zip} ${order.city}`,
+    order.notes ? `\nRemarque : ${order.notes}` : null
+  ].filter(line => line !== null).join('\n')
+
+  const gabriel = await shopEmail()
+  await Promise.all([
+    gabriel && sendMail({
+      to: gabriel,
+      replyTo: order.email,
+      subject: `Nouvelle commande n° ${orderId} – ${name} – ${formatPrice(order.total)}`,
+      text: `Client : ${name}\nE-mail : ${order.email}${order.phone ? `\nTéléphone : ${order.phone}` : ''}\n\n${details}\n\nLe client attend les informations de paiement (TWINT ou facture).\n\nVoir la commande dans l'admin : ${origin}/admin/commandes/${orderId}\n\nRépondre à cet e-mail écrit directement au client.`
+    }),
+    sendMail({
+      to: order.email,
+      replyTo: gabriel,
+      subject: `Votre commande n° ${orderId} est bien arrivée`,
+      text: `Bonjour ${name},\n\nMerci pour votre commande n° ${orderId}. Gabriel vous envoie les informations de paiement (TWINT ou facture) par e-mail.\n\n${details}\n\nGabriel Ferrara 3DPro`
+    })
+  ])
+}
+
+export async function listOrders() {
+  const db = useDb()
+  const items = db.select({ orderId: shopOrderItems.orderId, pieces: sum(shopOrderItems.quantity).as('pieces') })
+    .from(shopOrderItems).groupBy(shopOrderItems.orderId).as('items')
+  const rows = await db
+    .select({
+      id: shopOrders.id,
+      firstName: shopOrders.firstName,
+      lastName: shopOrders.lastName,
+      email: shopOrders.email,
+      deliveryMode: shopOrders.deliveryMode,
+      totalCents: shopOrders.totalCents,
+      status: shopOrders.status,
+      createdAt: shopOrders.createdAt,
+      pieces: items.pieces
+    })
+    .from(shopOrders)
+    .leftJoin(items, eq(items.orderId, shopOrders.id))
+    .orderBy(desc(shopOrders.id))
+  return rows.map(({ totalCents, pieces, ...r }) => ({ ...r, total: totalCents / 100, pieces: Number(pieces ?? 0) }))
+}
+
+/** Nombre de commandes en attente de paiement, pour le menu de l'admin */
+export async function countPendingOrders() {
+  const [row] = await useDb().select({ total: count() }).from(shopOrders).where(eq(shopOrders.status, 'en_attente'))
+  return row?.total ?? 0
+}
+
+export async function getOrder(id: number) {
+  if (!Number.isInteger(id)) throw createError({ status: 400, statusMessage: 'Identifiant invalide' })
+  const db = useDb()
+  const [row] = await db.select().from(shopOrders).where(eq(shopOrders.id, id)).limit(1)
+  if (!row) throw createError({ status: 404, statusMessage: 'Commande introuvable' })
+  const items = await db.select().from(shopOrderItems).where(eq(shopOrderItems.orderId, id)).orderBy(shopOrderItems.id)
+
+  const { subtotalCents, shippingCents, totalCents, ...order } = row
+  return {
+    ...order,
+    subtotal: subtotalCents / 100,
+    shipping: shippingCents / 100,
+    total: totalCents / 100,
+    items: items.map(i => ({
+      id: i.id,
+      name: i.productName,
+      material: i.material,
+      finish: i.finish,
+      color: i.color,
+      quantity: i.quantity,
+      unitPrice: i.unitPriceCents / 100,
+      total: i.unitPriceCents * i.quantity / 100
+    }))
+  }
+}
+
+export async function updateOrder(id: number, data: { status: OrderStatus, adminNotes: string }) {
+  await getOrder(id) // 404 si elle n'existe pas
+  await useDb().update(shopOrders)
+    .set({ status: data.status, adminNotes: data.adminNotes || null })
+    .where(eq(shopOrders.id, id))
+  return getOrder(id)
+}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { FormSubmitEvent } from '@nuxt/ui'
+import { FINISH_RULE, isFinishAllowed } from '#shared/finishes'
 import { productSchema, slugify } from '#shared/schemas/product'
 import type { ProductInput } from '#shared/schemas/product'
 
@@ -56,8 +57,17 @@ watch(onSale, (value) => {
 const materialItems = computed(() => (options.value?.materials ?? []).map(m => m.name))
 const finitionItems = computed(() => [
   { label: 'Aucune', value: null },
-  ...(options.value?.finitions ?? []).map(f => ({ label: f.name, value: f.id }))
+  ...(options.value?.finitions ?? []).map(f => ({
+    label: f.name,
+    value: f.id,
+    disabled: !isFinishAllowed(state.material, f.name)
+  }))
 ])
+// Matériau changé après coup : la finition choisie peut devenir impossible
+const finishError = computed(() => {
+  const finition = options.value?.finitions.find(f => f.id === state.finitionId)
+  return finition && !isFinishAllowed(state.material, finition.name) ? `${FINISH_RULE}.` : undefined
+})
 const shippingItems = computed(() => [
   { label: 'Non défini', value: null },
   ...(options.value?.shippingFormats ?? []).map(f => ({ label: f.name, value: f.id }))
@@ -79,6 +89,10 @@ function setColorStock(colorisId: number, inStock: boolean) {
 const saving = ref(false)
 
 async function onSubmit(event: FormSubmitEvent<ProductInput>) {
+  if (finishError.value) {
+    toast.add({ title: 'Finition impossible', description: finishError.value, color: 'error', icon: 'i-lucide-circle-alert' })
+    return
+  }
   saving.value = true
   try {
     if (productId) {
@@ -202,6 +216,8 @@ async function onSubmit(event: FormSubmitEvent<ProductInput>) {
               <UFormField
                 label="Finition"
                 name="finitionId"
+                help="Lissage et sablage : ABS ou ASA uniquement."
+                :error="finishError"
               >
                 <USelect
                   v-model="state.finitionId"

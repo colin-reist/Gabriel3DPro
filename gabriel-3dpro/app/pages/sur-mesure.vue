@@ -179,6 +179,7 @@ function reset() {
           <UFormField
             label="Matériau"
             name="material"
+            help="Pour une pièce lissée ou sablée : ABS ou ASA uniquement."
           >
             <USelect
               v-model="state.material"
