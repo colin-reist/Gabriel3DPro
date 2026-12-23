@@ -5,7 +5,8 @@ import { stat } from 'node:fs/promises'
 // le navigateur peut donc les garder en cache très longtemps.
 const ALLOWED: [RegExp, string][] = [
   [/^products\/\d+\/[0-9a-f-]+(-thumb)?\.webp$/, 'image/webp'],
-  [/^models\/\d+\/[0-9a-f-]+\.stl$/, 'model/stl']
+  [/^models\/\d+\/[0-9a-f-]+\.stl$/, 'model/stl'],
+  [/^models\/\d+\/[0-9a-f-]+\.glb$/, 'model/gltf-binary']
 ]
 
 export default defineEventHandler(async (event) => {

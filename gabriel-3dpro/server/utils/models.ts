@@ -2,12 +2,12 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, sep } from 'node:path'
 import { eq } from 'drizzle-orm'
+import { MAX_MODEL_MB } from '#shared/models'
 
 // Fichier 3D d'un produit (aperçu qu'on fait tourner dans la boutique).
-// Un seul fichier par produit, enregistré tel quel dans models/<id>/<nom>.stl.
+// Un seul fichier par produit, enregistré dans models/<id>/<nom>.glb ou .stl.
+// Les fichiers STEP sont convertis en GLB, avec leurs couleurs, par le navigateur de l'admin (app/utils/step.ts).
 // Le STL ne contient pas de couleur : la pièce prend le coloris choisi par le client.
-
-export const MAX_MODEL_BYTES = 50 * 1024 * 1024
 
 /** Adresse publique du modèle, ou undefined si model_path ne pointe pas vers un fichier envoyé depuis l'admin */
 export function modelUrl(modelPath: string | null) {
@@ -25,6 +25,12 @@ function isStl(data: Buffer) {
   return start.startsWith('solid') && data.includes('facet')
 }
 
+/** En-tête d'un GLB : « glTF », version 2, puis la taille totale du fichier */
+function isGlb(data: Buffer) {
+  return data.length >= 20 && data.toString('latin1', 0, 4) === 'glTF'
+    && data.readUInt32LE(4) === 2 && data.readUInt32LE(8) === data.length
+}
+
 export async function getProductModel(productId: number) {
   const { products } = schema
   const [row] = await useDb().select({ modelPath: products.modelPath }).from(products).where(eq(products.id, productId)).limit(1)
@@ -32,17 +38,18 @@ export async function getProductModel(productId: number) {
   return { url: modelUrl(row.modelPath) ?? null }
 }
 
-/** Enregistre le STL, met à jour le produit et supprime l'ancien fichier */
+/** Enregistre le fichier 3D, met à jour le produit et supprime l'ancien fichier */
 export async function storeProductModel(productId: number, file: { data: Buffer, filename?: string }) {
   const name = file.filename ?? 'fichier'
-  if (!/\.stl$/i.test(name)) {
-    throw createError({ status: 415, statusMessage: `« ${name} » : seuls les fichiers .stl sont acceptés` })
+  const ext = /\.(glb|stl)$/i.exec(name)?.[1]?.toLowerCase()
+  if (!ext) {
+    throw createError({ status: 415, statusMessage: `« ${name} » : seuls les fichiers STEP et STL sont acceptés` })
   }
-  if (file.data.length > MAX_MODEL_BYTES) {
-    throw createError({ status: 413, statusMessage: `« ${name} » dépasse 50 Mo` })
+  if (file.data.length > MAX_MODEL_MB * 1024 * 1024) {
+    throw createError({ status: 413, statusMessage: `« ${name} » dépasse ${MAX_MODEL_MB} Mo` })
   }
-  if (!isStl(file.data)) {
-    throw createError({ status: 415, statusMessage: `« ${name} » n'est pas un fichier STL valide` })
+  if (!(ext === 'glb' ? isGlb(file.data) : isStl(file.data))) {
+    throw createError({ status: 415, statusMessage: `« ${name} » n'est pas un fichier 3D valide` })
   }
 
   const { products } = schema
@@ -50,7 +57,7 @@ export async function storeProductModel(productId: number, file: { data: Buffer,
   const [row] = await db.select({ modelPath: products.modelPath }).from(products).where(eq(products.id, productId)).limit(1)
   if (!row) throw createError({ status: 404, statusMessage: 'Produit introuvable' })
 
-  const relative = join('models', String(productId), `${randomUUID()}.stl`).split(sep).join('/')
+  const relative = join('models', String(productId), `${randomUUID()}.${ext}`).split(sep).join('/')
   const full = safeUploadPath(relative)
   await mkdir(dirname(full), { recursive: true })
   await writeFile(full, file.data)

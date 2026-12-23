@@ -59,9 +59,10 @@ export async function notifyNewOrder(event: H3Event, orderId: number, pickupAddr
   const origin = getRequestURL(event, { xForwardedHost: true, xForwardedProto: true }).origin
   const name = `${order.firstName} ${order.lastName}`
 
-  const details = [
+  // Le matériau et la finition servent à Gabriel pour l'impression, le client ne voit que le coloris
+  const details = (forShop: boolean) => [
     ...order.items.map((i) => {
-      const options = [i.material, i.finish, i.color].filter(Boolean).join(', ')
+      const options = (forShop ? [i.material, i.finish, i.color] : [i.color]).filter(Boolean).join(', ')
       return `- ${i.quantity} × ${i.name}${options ? ` (${options})` : ''} : ${formatPrice(i.total)}`
     }),
     '',
@@ -81,13 +82,13 @@ export async function notifyNewOrder(event: H3Event, orderId: number, pickupAddr
       to: gabriel,
       replyTo: order.email,
       subject: `Nouvelle commande n° ${orderId} – ${name} – ${formatPrice(order.total)}`,
-      text: `Client : ${name}\nE-mail : ${order.email}${order.phone ? `\nTéléphone : ${order.phone}` : ''}\n\n${details}\n\nLe client attend les informations de paiement (TWINT ou facture).\n\nVoir la commande dans l'admin : ${origin}/admin/commandes/${orderId}\n\nRépondre à cet e-mail écrit directement au client.`
+      text: `Client : ${name}\nE-mail : ${order.email}${order.phone ? `\nTéléphone : ${order.phone}` : ''}\n\n${details(true)}\n\nLe client attend les informations de paiement (TWINT ou facture).\n\nVoir la commande dans l'admin : ${origin}/admin/commandes/${orderId}\n\nRépondre à cet e-mail écrit directement au client.`
     }),
     sendMail({
       to: order.email,
       replyTo: gabriel,
       subject: `Votre commande n° ${orderId} est bien arrivée`,
-      text: `Bonjour ${name},\n\nMerci pour votre commande n° ${orderId}. Gabriel vous envoie les informations de paiement (TWINT ou facture) par e-mail.\n\n${details}\n\nGabriel Ferrara 3DPro`
+      text: `Bonjour ${name},\n\nMerci pour votre commande n° ${orderId}. Gabriel vous envoie les informations de paiement (TWINT ou facture) par e-mail.\n\n${details(false)}\n\nGabriel Ferrara 3DPro`
     })
   ])
 }

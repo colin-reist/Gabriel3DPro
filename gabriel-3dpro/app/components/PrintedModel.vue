@@ -1,22 +1,23 @@
 <script setup lang="ts">
-// Aperçu 3D d'une pièce : elle « s'imprime » couche par couche sur un plateau,
+// Aperçu 3D d'une pièce : elle « s'imprime » couche par couche,
 // puis on peut la faire tourner à la souris (ou au doigt).
-// Tant qu'on n'a pas les vrais fichiers STL, la pièce est générée à partir d'une forme simple.
-import type { BufferGeometry, Material } from 'three'
+// Sans fichier 3D (décor des pages), la pièce est générée à partir d'une forme simple, posée sur un plateau.
+import type { Material, Mesh, MeshStandardMaterial, Object3D } from 'three'
+import { UNCOLORED_PART } from '#shared/models'
 import type { Finish, ModelShape } from '#shared/types/catalog'
 
 const props = withDefaults(defineProps<{
   shape?: ModelShape
-  color?: string
+  color?: string // coloris choisi ; vide = couleurs du fichier
   finish?: Finish
   print?: boolean // animation d'impression au premier affichage
   autoRotate?: boolean
   interactive?: boolean
-  src?: string // fichier .stl envoyé depuis l'admin
+  src?: string // fichier .glb (converti d'un STEP) ou .stl envoyé depuis l'admin
   label?: string
 }>(), {
   shape: 'vase',
-  color: '#F2F0EB',
+  color: undefined,
   finish: 'standard',
   print: true,
   autoRotate: true,
@@ -40,12 +41,13 @@ const FINISHES: Record<Finish, { ridge: number, roughness: number }> = {
   sablee: { ridge: 0.004, roughness: 1 }
 }
 
+const DEFAULT_COLOR = '#F2F0EB'
 const LAYER_HEIGHT = 0.03
 const PRINT_DURATION = 3.5 // secondes
 
 const container = ref<HTMLDivElement>()
 let dispose: (() => void) | undefined
-let setColor: ((hex: string) => void) | undefined
+let setColor: ((hex?: string) => void) | undefined
 
 watch(() => props.color, hex => setColor?.(hex))
 
@@ -74,23 +76,31 @@ async function init(el: HTMLDivElement) {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const finish = FINISHES[props.finish]
 
-  // --- Géométrie de la pièce ---
-  let geometry: BufferGeometry
+  // --- Pièce ---
+  const newMaterial = () => new THREE.MeshStandardMaterial({ color: DEFAULT_COLOR })
+  let piece: Object3D
   let height: number
   let radiusAt: (t: number) => number
 
   if (props.src) {
-    const { STLLoader } = await import('three/addons/loaders/STLLoader.js')
-    geometry = await new STLLoader().loadAsync(props.src)
-    geometry.rotateX(-Math.PI / 2) // les STL sont en Z vers le haut
-    geometry.computeBoundingBox()
-    const box = geometry.boundingBox!
-    const size = new THREE.Vector3()
-    box.getSize(size)
+    if (props.src.endsWith('.glb')) {
+      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js')
+      piece = (await new GLTFLoader().loadAsync(props.src)).scene
+    } else {
+      const { STLLoader } = await import('three/addons/loaders/STLLoader.js')
+      const geometry = await new STLLoader().loadAsync(props.src)
+      geometry.rotateX(-Math.PI / 2) // les STL sont en Z vers le haut
+      geometry.computeVertexNormals()
+      piece = new THREE.Mesh(geometry, newMaterial())
+    }
+    if (!container.value) return // composant démonté pendant le téléchargement
+
+    // Pièce centrée, posée à y = 0, sa plus grande dimension ramenée à 2
+    const box = new THREE.Box3().setFromObject(piece)
+    const size = box.getSize(new THREE.Vector3())
     const scale = 2 / Math.max(size.x, size.y, size.z)
-    geometry.translate(-(box.min.x + size.x / 2), -box.min.y, -(box.min.z + size.z / 2))
-    geometry.scale(scale, scale, scale)
-    geometry.computeVertexNormals()
+    piece.scale.setScalar(scale)
+    piece.position.set(-(box.min.x + size.x / 2) * scale, -box.min.y * scale, -(box.min.z + size.z / 2) * scale)
     height = size.y * scale
     const r = Math.max(size.x, size.z) * scale / 2
     radiusAt = () => r
@@ -109,7 +119,7 @@ async function init(el: HTMLDivElement) {
       points.push(new THREE.Vector2(r, y + LAYER_HEIGHT * 0.85))
     }
     points.push(new THREE.Vector2(radiusAt(1), height))
-    geometry = new THREE.LatheGeometry(points, 96)
+    piece = new THREE.Mesh(new THREE.LatheGeometry(points, 96), newMaterial())
   }
 
   // --- Scène ---
@@ -132,26 +142,41 @@ async function init(el: HTMLDivElement) {
   // Plan de coupe qui monte pendant l'impression
   const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), props.print && !reducedMotion ? 0 : height + 1)
 
-  const material = new THREE.MeshStandardMaterial({
-    color: props.color,
-    roughness: finish.roughness,
-    metalness: 0.05,
-    side: THREE.DoubleSide,
-    clippingPlanes: [clip]
+  const meshes: Mesh[] = []
+  piece.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) meshes.push(obj)
   })
-  const piece = new THREE.Mesh(geometry, material)
+  const materials = meshes.map(m => m.material as MeshStandardMaterial)
+  const fileColors = materials.map(m => m.color.clone())
+  for (const material of materials) {
+    material.roughness = finish.roughness
+    material.metalness = 0.05
+    material.side = THREE.DoubleSide
+    material.clippingPlanes = [clip]
+  }
   scene.add(piece)
-  setColor = hex => material.color.set(hex)
 
-  // Plateau d'impression
+  // Une pièce d'une seule couleur prend le coloris choisi ; un fichier multicolore garde ses couleurs,
+  // sauf les parties qui n'en ont pas
+  setColor = hex => materials.forEach((material, i) => {
+    const uncolored = material.name === UNCOLORED_PART
+    if (hex && (materials.length === 1 || uncolored)) material.color.set(hex)
+    else if (uncolored) material.color.set(DEFAULT_COLOR)
+    else material.color.copy(fileColors[i]!)
+  })
+  setColor(props.color)
+
+  // Plateau d'impression : seulement pour les pièces de décor, il gênerait la vue d'un vrai produit
   const maxRadius = Math.max(...Array.from({ length: 11 }, (_, i) => radiusAt(i / 10)))
-  const bedSize = maxRadius * 2 + 0.6
-  const bed = new THREE.Mesh(
-    new THREE.BoxGeometry(bedSize, 0.08, bedSize),
-    new THREE.MeshStandardMaterial({ color: 0xB07A1E, roughness: 0.85 })
-  )
-  bed.position.y = -0.041
-  scene.add(bed)
+  const bedSize = maxRadius * 2 + (props.src ? 0 : 0.6)
+  if (!props.src) {
+    const bed = new THREE.Mesh(
+      new THREE.BoxGeometry(bedSize, 0.08, bedSize),
+      new THREE.MeshStandardMaterial({ color: 0xB07A1E, roughness: 0.85 })
+    )
+    bed.position.y = -0.041
+    scene.add(bed)
+  }
 
   // Buse de l'imprimante (visible seulement pendant l'impression)
   const nozzle = new THREE.Group()
@@ -167,7 +192,7 @@ async function init(el: HTMLDivElement) {
 
   // --- Caméra et contrôles ---
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100)
-  const target = new THREE.Vector3(0, height * 0.4, 0)
+  const target = new THREE.Vector3(0, height * (props.src ? 0.5 : 0.4), 0)
   const distance = Math.max(height, bedSize * 1.4) * 2.2 + 0.4
   camera.position.copy(target).add(new THREE.Vector3(1, 0.55, 1).normalize().multiplyScalar(distance))
 
@@ -178,8 +203,9 @@ async function init(el: HTMLDivElement) {
   controls.enabled = props.interactive
   controls.enableDamping = true
   controls.autoRotateSpeed = 1.5
-  controls.minPolarAngle = 0.3
-  controls.maxPolarAngle = Math.PI / 2 - 0.05
+  // Sans plateau, on peut aussi regarder la pièce par-dessous
+  controls.minPolarAngle = props.src ? 0.05 : 0.3
+  controls.maxPolarAngle = props.src ? Math.PI - 0.05 : Math.PI / 2 - 0.05
 
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = el

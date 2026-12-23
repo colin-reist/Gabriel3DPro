@@ -3,18 +3,13 @@ useSeoMeta({ title: 'Boutique' })
 
 const { data: products } = await useFetch('/api/products', { default: () => [] })
 
-// Filtres de matériau construits à partir des produits réellement en vente
-const materialFilters = computed(() => [...new Set(products.value.map(p => p.material).filter(Boolean))])
-
 const search = ref('')
-const material = ref<string | null>(null)
 const onlyInStock = ref(false)
 
 const filtered = computed(() => {
   const query = search.value.trim().toLowerCase()
   return products.value.filter(p =>
     (!query || p.name.toLowerCase().includes(query))
-    && (!material.value || p.material === material.value)
     && (!onlyInStock.value || p.inStock)
   )
 })
@@ -38,33 +33,6 @@ const filtered = computed(() => {
         size="xl"
         class="w-full max-w-85 flex-[1_1_260px]"
       />
-
-      <div
-        class="flex flex-wrap gap-1.5"
-        role="group"
-        aria-label="Filtrer par matériau"
-      >
-        <UButton
-          label="Tous"
-          :color="material === null ? 'neutral' : 'neutral'"
-          :variant="material === null ? 'solid' : 'outline'"
-          :aria-pressed="material === null"
-          size="lg"
-          class="rounded-full px-4"
-          @click="material = null"
-        />
-        <UButton
-          v-for="m in materialFilters"
-          :key="m"
-          :label="m"
-          color="neutral"
-          :variant="material === m ? 'solid' : 'outline'"
-          :aria-pressed="material === m"
-          size="lg"
-          class="rounded-full px-4"
-          @click="material = m"
-        />
-      </div>
 
       <UCheckbox
         v-model="onlyInStock"

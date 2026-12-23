@@ -44,7 +44,6 @@ defineProps<{ product: Product }>()
 
     <div class="flex flex-1 flex-col px-4.5 pt-4 pb-4.5">
       <span class="font-display text-[23px]/tight font-bold group-hover:text-primary">{{ product.name }}</span>
-      <span class="mt-0.5 text-[15px] text-muted">{{ [product.material, product.finish].filter(Boolean).join(", ") }}</span>
 
       <div
         class="mt-3 flex gap-1.5"

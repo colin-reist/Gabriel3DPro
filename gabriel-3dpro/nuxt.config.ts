@@ -49,6 +49,12 @@ export default defineNuxtConfig({
 
   compatibilityDate: '2026-06-30',
 
+  vite: {
+    worker: { format: 'es' },
+    // Préparé au démarrage : sinon la page de l'admin se recharge au premier fichier STEP déposé
+    optimizeDeps: { include: ['occt-import-js', 'three/addons/exporters/GLTFExporter.js'] }
+  },
+
   eslint: {
     config: {
       stylistic: {

@@ -204,6 +204,7 @@ async function onSubmit(event: FormSubmitEvent<ProductInput>) {
               <UFormField
                 label="Matériau"
                 name="material"
+                help="Affiché en petit sous la description du produit."
               >
                 <USelect
                   :model-value="state.material ?? undefined"
@@ -247,7 +248,7 @@ async function onSubmit(event: FormSubmitEvent<ProductInput>) {
 
           <UPageCard
             title="Modèle 3D"
-            description="Fichier STL de la pièce. Dans la boutique, le client peut la faire tourner et la voir dans le coloris qu'il choisit."
+            description="Le client peut faire tourner la pièce dans la boutique. Un fichier STEP en plusieurs couleurs garde ses couleurs ; une pièce d'une seule couleur prend le coloris choisi par le client."
             variant="subtle"
           >
             <AdminProductModel
