@@ -65,7 +65,7 @@ export async function quoteCart(lines: CartLine[], delivery: { mode: DeliveryMod
     else if (color && !color.available) problem = `Coloris ${color.name} épuisé pour le moment`
     else if (!product.inStock) problem = 'Épuisé pour le moment'
     // Fiche mal réglée (ex. PLA lissé) : on ne vend pas une pièce impossible à fabriquer
-    else if (!isFinishAllowed(product.material, product.finish)) problem = 'Cette finition n\'est pas possible dans ce matériau, contactez Gabriel'
+    else if (!isFinishAllowed(product.material, product.finish)) problem = 'Cette finition n\'est pas possible dans ce matériau, contactez-nous'
 
     return {
       slug: product.slug,
@@ -124,10 +124,10 @@ export async function quoteCart(lines: CartLine[], delivery: { mode: DeliveryMod
   const shipping = options.find(o => o.mode === delivery.mode)?.price ?? null
 
   if (counted.length && delivery.mode !== 'pickup') {
-    if (!formats.length) problems.push('L\'envoi postal n\'est pas disponible pour le moment : choisissez le retrait sur place ou contactez Gabriel')
-    else if (unshippable.length) problems.push(`${[...new Set(unshippable)].join(', ')} : pas d'envoi postal pour le moment, choisissez le retrait sur place ou contactez Gabriel`)
-    else if (!parcel) problems.push('Ce colis est trop lourd pour un envoi postal : choisissez le retrait sur place ou contactez Gabriel')
-    else if (shipping === null) problems.push('Pas de tarif d\'envoi pour cette destination : choisissez un autre service ou contactez Gabriel')
+    if (!formats.length) problems.push('L\'envoi postal n\'est pas disponible pour le moment : choisissez le retrait sur place ou contactez-nous')
+    else if (unshippable.length) problems.push(`${[...new Set(unshippable)].join(', ')} : pas d'envoi postal pour le moment, choisissez le retrait sur place ou contactez-nous`)
+    else if (!parcel) problems.push('Ce colis est trop lourd pour un envoi postal : choisissez le retrait sur place ou contactez-nous')
+    else if (shipping === null) problems.push('Pas de tarif d\'envoi pour cette destination : choisissez un autre service ou contactez-nous')
   }
 
   const { address } = await getShopSettings()

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useSeoMeta({ title: 'Impression 3D en Suisse' })
+useSeoMeta({ title: 'Impression 3D dans le Jura, en Suisse' })
 
 const { data: products } = await useFetch('/api/products')
 const media = await useSiteMedia()
@@ -34,7 +34,7 @@ const finishes = [
           />
           <p class="mt-4 max-w-[46ch] text-[17px] text-(--ui-color-neutral-300) sm:mt-6 sm:text-xl">
             Des pièces prêtes à commander, ou fabriquées sur mesure à partir de votre fichier.
-            Imprimées par Gabriel en Suisse, envoyées par la Poste ou à retirer sur place.
+            Imprimées dans le Jura, en Suisse, puis envoyées par la Poste ou à retirer sur place.
           </p>
           <div class="mt-6 flex flex-wrap gap-3 sm:mt-9">
             <UButton
@@ -183,7 +183,7 @@ const finishes = [
             Une pièce introuvable ?
           </h2>
           <p class="mt-2.5 max-w-[52ch] text-(--ui-color-neutral-300)">
-            Envoyez votre fichier ou décrivez votre idée. Gabriel vous répond avec un prix et un délai sous 48 heures ouvrables.
+            Envoyez votre fichier ou décrivez votre idée. Nous vous répondons avec un prix et un délai sous 48 heures ouvrables.
           </p>
         </div>
         <UButton

@@ -20,7 +20,7 @@ export default defineEventHandler(async (event) => {
     }
     // Sur le site définitif, on n'accepte pas de commande sans conditions de vente publiées
     if (useRuntimeConfig(event).siteIndexable && !(await getShopSettings()).terms) {
-      throw createError({ status: 409, statusMessage: 'La boutique n\'est pas encore ouverte. Contactez Gabriel pour commander.' })
+      throw createError({ status: 409, statusMessage: 'La boutique n\'est pas encore ouverte. Contactez-nous pour commander.' })
     }
     orderLimiter.hit(event)
 

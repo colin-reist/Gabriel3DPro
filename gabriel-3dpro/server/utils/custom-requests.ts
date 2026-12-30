@@ -16,7 +16,7 @@ const { customRequests, customRequestFiles } = schema
 export const requestLimiter = createRateLimiter({
   perIp: 5,
   overall: 30,
-  message: 'Trop de demandes envoyées. Réessayez dans une heure ou écrivez directement à Gabriel.'
+  message: 'Trop de demandes envoyées. Réessayez dans une heure ou écrivez-nous directement.'
 })
 
 export interface UploadedFile { data: Buffer, filename?: string }
@@ -119,14 +119,14 @@ export async function notifyNewRequest(event: H3Event, requestId: number) {
       replyTo: gabriel,
       subject: 'Votre demande d\'impression sur mesure est bien arrivée',
       ...renderMail({
-        preview: 'Gabriel vous répond avec un prix et un délai sous 48 heures ouvrables.',
+        preview: 'Nous vous répondons avec un prix et un délai sous 48 heures ouvrables.',
         title: 'Votre demande est bien arrivée',
         intro: [
           `Bonjour ${request.name},`,
-          `Merci pour votre demande n° ${requestId}. Gabriel l'étudie et vous répond avec un prix et un délai sous 48 heures ouvrables.`
+          `Merci pour votre demande n° ${requestId}. Nous l'étudions et vous répondons avec un prix et un délai sous 48 heures ouvrables.`
         ],
         sections,
-        note: 'Une précision à ajouter ? Répondez simplement à cet e-mail, Gabriel vous lira.'
+        note: 'Une précision à ajouter ? Répondez simplement à cet e-mail.'
       })
     })
   ])

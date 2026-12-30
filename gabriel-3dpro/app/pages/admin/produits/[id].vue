@@ -206,7 +206,7 @@ async function onSubmit(event: FormSubmitEvent<ProductInput>) {
               <UFormField
                 label="Matériau"
                 name="material"
-                help="Affiché en petit sous la description du produit."
+                help="Pas affiché dans la boutique. Écrivez-le dans la description si le client doit le savoir."
               >
                 <USelect
                   :model-value="state.material ?? undefined"

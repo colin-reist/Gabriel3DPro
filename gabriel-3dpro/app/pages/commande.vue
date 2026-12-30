@@ -114,7 +114,7 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
         Commande n° {{ placed.id }} · {{ formatPrice(placed.total) }}
       </p>
       <p>
-        Gabriel vous envoie les informations de paiement (TWINT ou facture) à l'adresse
+        Nous vous envoyons les informations de paiement (TWINT ou facture) à l'adresse
         <strong class="font-semibold">{{ placed.email }}</strong>.
       </p>
       <p v-if="placed.pickupAddress">
@@ -317,7 +317,7 @@ async function onSubmit(event: FormSubmitEvent<CheckoutData>) {
             class="lg:hidden"
           />
           <p class="text-sm text-muted">
-            Vous ne payez rien maintenant : Gabriel vous envoie les informations de paiement (TWINT ou facture) par e-mail.
+            Vous ne payez rien maintenant : nous vous envoyons les informations de paiement (TWINT ou facture) par e-mail.
           </p>
           <UButton
             type="submit"

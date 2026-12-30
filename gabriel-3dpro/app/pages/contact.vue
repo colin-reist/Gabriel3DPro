@@ -12,7 +12,7 @@ const shop = await useShop()
       Contact
     </h1>
     <p class="mt-3 max-w-[58ch] text-[17px] sm:text-[19px] text-muted">
-      Une question sur un produit ou une commande ? Écrivez ou appelez Gabriel.
+      Une question sur un produit ou une commande ? Écrivez-nous ou appelez-nous.
     </p>
     <div class="mt-6 grid gap-3 sm:mt-9 sm:gap-4 sm:grid-cols-3">
       <a
@@ -47,6 +47,9 @@ const shop = await useShop()
           Retrait sur place
         </h2>
         <p class="text-muted">
+          <template v-if="shop.address">
+            {{ shop.address }}, Suisse<br>
+          </template>
           Sur rendez-vous, sans frais.
         </p>
       </div>

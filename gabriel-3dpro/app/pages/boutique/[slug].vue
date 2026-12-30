@@ -178,10 +178,10 @@ function addToCart() {
           {{ product.description }}
         </p>
         <p
-          v-if="product.material"
+          v-if="product.finish"
           class="mt-2 text-sm text-muted"
         >
-          Matériau : {{ [product.material, product.finish].filter(Boolean).join(', ') }}
+          Finition : {{ product.finish.toLowerCase() }}
         </p>
 
         <div class="mt-5 rounded-md border border-default bg-default p-4 sm:mt-7 sm:p-6">
@@ -274,7 +274,7 @@ function addToCart() {
               Fabrication
             </dt>
             <dd class="mt-0.5 text-muted">
-              Imprimé à la commande, en quelques jours selon la file d'attente.
+              Imprimé à la commande dans le Jura, en Suisse, en quelques jours selon la file d'attente.
             </dd>
           </div>
           <div>
@@ -290,7 +290,7 @@ function addToCart() {
               Paiement
             </dt>
             <dd class="mt-0.5 text-muted">
-              TWINT ou facture : Gabriel vous envoie les informations de paiement après la commande.
+              TWINT ou facture : nous vous envoyons les informations de paiement après la commande.
             </dd>
           </div>
         </dl>

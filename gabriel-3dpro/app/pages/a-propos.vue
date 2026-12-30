@@ -6,8 +6,8 @@ const media = await useSiteMedia()
 const shop = await useShop()
 
 // Texte affiché tant que Gabriel n'a pas écrit sa présentation dans Réglages
-const DEFAULT_ABOUT = `Gabriel Ferrara imprime en 3D des objets utiles et décoratifs, ainsi que des pièces sur mesure pour les particuliers et les entreprises.
-Chaque pièce est imprimée à la commande en Suisse, contrôlée, puis envoyée par la Poste ou remise en main propre.`
+const DEFAULT_ABOUT = `Nous imprimons en 3D, dans le Jura, des objets utiles et décoratifs, ainsi que des pièces sur mesure pour les particuliers et les entreprises.
+Chaque pièce est imprimée à la commande dans notre atelier en Suisse, contrôlée, puis envoyée par la Poste ou remise en main propre.`
 </script>
 
 <template>
@@ -28,7 +28,7 @@ Chaque pièce est imprimée à la commande en Suisse, contrôlée, puis envoyée
         />
         <UButton
           :to="`mailto:${shop.email}`"
-          label="Écrire à Gabriel"
+          label="Nous contacter"
           color="neutral"
           variant="outline"
           size="xl"

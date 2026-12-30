@@ -15,7 +15,7 @@ const toCents = (chf: number) => Math.round(chf * 100)
 export const orderLimiter = createRateLimiter({
   perIp: 10,
   overall: 60,
-  message: 'Trop de commandes envoyées. Réessayez dans une heure ou écrivez directement à Gabriel.'
+  message: 'Trop de commandes envoyées. Réessayez dans une heure ou écrivez-nous directement.'
 })
 
 // Commandes récentes par identifiant de formulaire : un double clic ou un nouvel essai
@@ -124,16 +124,16 @@ export async function notifyNewOrder(event: H3Event, orderId: number, pickupAddr
       replyTo: gabriel,
       subject: `Votre commande n° ${orderId} est bien arrivée`,
       ...renderMail({
-        preview: `Total : ${total}. Gabriel vous envoie les informations de paiement par e-mail.`,
+        preview: `Total : ${total}. Nous vous envoyons les informations de paiement par e-mail.`,
         title: `Merci pour votre commande n° ${orderId}`,
         intro: [
           `Bonjour ${name},`,
-          'Vous n\'avez rien à payer pour l\'instant : Gabriel vous envoie les informations de paiement (TWINT ou facture) par e-mail.'
+          'Vous n\'avez rien à payer pour l\'instant : nous vous envoyons les informations de paiement (TWINT ou facture) par e-mail.'
         ],
         items: items(false),
         totals,
         sections: [delivery, ...notes('Votre remarque')],
-        note: 'Une question ? Répondez simplement à cet e-mail, Gabriel vous lira.'
+        note: 'Une question ? Répondez simplement à cet e-mail.'
       })
     })
   ])

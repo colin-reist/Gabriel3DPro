@@ -70,7 +70,7 @@ function reset() {
         Impression sur mesure
       </h1>
       <p class="mt-3 max-w-[58ch] text-[17px] sm:text-[19px] text-muted">
-        Envoyez votre fichier ou décrivez votre idée. Gabriel vous fait une offre, puis le paiement se fait sur facture QR.
+        Envoyez votre fichier ou décrivez votre idée. Nous vous faisons une offre, puis le paiement se fait sur facture QR.
       </p>
 
       <UAlert
@@ -79,7 +79,7 @@ function reset() {
         variant="subtle"
         icon="i-lucide-check"
         title="Demande envoyée"
-        :description="`Merci ! Gabriel vous répond avec un prix et un délai sous 48 heures ouvrables. Une confirmation a été envoyée à ${sentTo}.`"
+        :description="`Merci ! Nous vous répondons avec un prix et un délai sous 48 heures ouvrables. Une confirmation a été envoyée à ${sentTo}.`"
         :actions="[{ label: 'Envoyer une autre demande', color: 'success', variant: 'outline', onClick: reset }]"
         class="mt-9"
       />
@@ -231,7 +231,7 @@ function reset() {
       </h2>
       <ol class="mt-3 list-decimal space-y-2 pl-5 text-(--ui-color-neutral-300)">
         <li>Vous envoyez votre demande.</li>
-        <li>Gabriel répond avec un prix et un délai sous 48 h ouvrables.</li>
+        <li>Nous vous répondons avec un prix et un délai sous 48 h ouvrables.</li>
         <li>Vous validez, la pièce est imprimée.</li>
         <li>Facture QR, puis envoi par la Poste ou retrait sur place.</li>
       </ol>

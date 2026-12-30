@@ -21,7 +21,7 @@ const links = [
           Gabriel Ferrara 3DPro
         </p>
         <p class="mt-1.5 max-w-[34ch]">
-          Impression 3D FDM, objets prêts à commander et pièces sur mesure.
+          Impression 3D dans le Jura, en Suisse : objets prêts à commander et pièces sur mesure.
         </p>
       </div>
       <div>
@@ -33,6 +33,9 @@ const links = [
             :href="`mailto:${shop.email}`"
             class="inline-block py-2 text-inverted underline sm:py-0"
           >{{ shop.email }}</a>
+        </p>
+        <p v-if="shop.address">
+          {{ shop.address }}, Suisse
         </p>
         <p v-if="shop.phone">
           <a

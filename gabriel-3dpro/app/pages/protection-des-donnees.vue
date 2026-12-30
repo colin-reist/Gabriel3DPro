@@ -52,7 +52,7 @@ const usesGmail = computed(() => /@(?:gmail|googlemail)\.com$/i.test(shop.value.
           v-if="usesGmail"
           class="mt-2"
         >
-          Les commandes et les demandes sont aussi envoyées à Gabriel par e-mail. Sa messagerie est fournie par Google (Gmail), qui peut traiter ces e-mails hors de Suisse.
+          Les commandes et les demandes nous sont aussi envoyées par e-mail. Notre messagerie est fournie par Google (Gmail), qui peut traiter ces e-mails hors de Suisse.
         </p>
       </section>
 

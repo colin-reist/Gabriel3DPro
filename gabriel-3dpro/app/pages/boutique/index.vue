@@ -67,7 +67,7 @@ const filtered = computed(() => {
           Vous ne trouvez pas ce qu'il vous faut ?
         </h2>
         <p class="mt-1 text-muted">
-          Gabriel peut imprimer une pièce sur mesure, à partir de votre fichier ou de votre idée.
+          Nous pouvons imprimer une pièce sur mesure, à partir de votre fichier ou de votre idée.
         </p>
       </div>
       <UButton

@@ -25,7 +25,7 @@ const mobileMenu: DropdownMenuItem[] = links.map(l => ({ label: l.label, to: l.t
         </span>
         <span class="font-display text-xl/none font-extrabold sm:text-[22px]/none">
           Gabriel Ferrara
-          <span class="mt-1 hidden font-sans text-[13px] font-medium text-muted sm:block">3DPro · impression 3D</span>
+          <span class="mt-1 hidden font-sans text-[13px] font-medium text-muted sm:block">3DPro · Jura, Suisse</span>
         </span>
       </NuxtLink>
 

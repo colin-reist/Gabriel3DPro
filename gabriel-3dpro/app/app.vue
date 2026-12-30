@@ -20,7 +20,7 @@ useHead({
 
 useSeoMeta({
   titleTemplate: '%s · Gabriel Ferrara 3DPro',
-  description: 'Objets imprimés en 3D en Suisse : produits prêts à commander et pièces sur mesure.'
+  description: 'Objets imprimés en 3D dans le Jura, en Suisse : produits prêts à commander et pièces sur mesure.'
 })
 </script>
 
