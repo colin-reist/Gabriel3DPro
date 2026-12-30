@@ -10,8 +10,8 @@ export function siteUrl(event: H3Event): string | undefined {
   return import.meta.dev ? getRequestURL(event).origin : undefined
 }
 
-/** Phrase des e-mails de Gabriel : lien direct si l'adresse du site est connue, sinon le menu à ouvrir */
-export function adminLink(event: H3Event, path: string, menu: string) {
+/** Bouton des e-mails de Gabriel ; si l'adresse du site n'est pas connue, on indique le menu à ouvrir */
+export function adminAction(event: H3Event, path: string, label: string, menu: string) {
   const origin = siteUrl(event)
-  return origin ? `Voir dans l'admin : ${origin}${path}` : `À retrouver dans l'admin, menu « ${menu} ».`
+  return { label, url: origin && `${origin}${path}`, fallback: `À retrouver dans l'admin, menu « ${menu} ».` }
 }

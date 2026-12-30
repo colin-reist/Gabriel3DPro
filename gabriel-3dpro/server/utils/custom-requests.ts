@@ -87,18 +87,14 @@ export async function createCustomRequest(
 /** Prévient Gabriel et confirme la réception au client (sans bloquer si l'envoi échoue) */
 export async function notifyNewRequest(event: H3Event, requestId: number) {
   const request = await getCustomRequest(requestId)
-  const files = request.files.length ? `\n${request.files.map(f => `- ${f.originalName}`).join('\n')}` : ' aucun'
-  const details = [
-    `Nom : ${request.name}`,
-    `E-mail : ${request.email}`,
-    request.phone ? `Téléphone : ${request.phone}` : null,
-    request.dimensions ? `Dimensions : ${request.dimensions}` : null,
-    `Matériau : ${request.material}`,
-    '',
-    request.description,
-    '',
-    `Fichiers joints :${files}`
-  ].filter(line => line !== null).join('\n')
+
+  const project: [string, string][] = [['Matériau', request.material ?? 'Je ne sais pas']]
+  if (request.dimensions) project.push(['Dimensions', request.dimensions])
+  const sections = [
+    { title: 'Projet', rows: project },
+    { title: 'Description', text: request.description },
+    { title: 'Fichiers joints', text: request.files.map(f => f.originalName).join('\n') || 'Aucun' }
+  ]
 
   const gabriel = await shopEmail()
   await Promise.all([
@@ -106,13 +102,32 @@ export async function notifyNewRequest(event: H3Event, requestId: number) {
       to: gabriel,
       replyTo: request.email,
       subject: `Nouvelle demande sur mesure n° ${requestId} – ${request.name}`,
-      text: `${details}\n\n${adminLink(event, `/admin/demandes/${requestId}`, 'Sur mesure')}\n\nRépondre à cet e-mail écrit directement au client.`
+      ...renderMail({
+        preview: request.description.slice(0, 120),
+        title: `Nouvelle demande sur mesure n° ${requestId}`,
+        intro: [`${request.name} attend un prix et un délai sous 48 heures ouvrables.`],
+        sections: [
+          ...sections,
+          { title: 'Client', rows: contactRows(request.name, request.email, request.phone) }
+        ],
+        action: adminAction(event, `/admin/demandes/${requestId}`, 'Ouvrir la demande', 'Sur mesure'),
+        note: 'Si vous répondez à cet e-mail, votre message part directement au client.'
+      })
     }),
     sendMail({
       to: request.email,
       replyTo: gabriel,
       subject: 'Votre demande d\'impression sur mesure est bien arrivée',
-      text: `Bonjour ${request.name},\n\nMerci pour votre demande (n° ${requestId}). Gabriel l'étudie et vous répond avec un prix et un délai sous 48 heures ouvrables.\n\nRécapitulatif :\n\n${details}\n\nGabriel Ferrara 3DPro`
+      ...renderMail({
+        preview: 'Gabriel vous répond avec un prix et un délai sous 48 heures ouvrables.',
+        title: 'Votre demande est bien arrivée',
+        intro: [
+          `Bonjour ${request.name},`,
+          `Merci pour votre demande n° ${requestId}. Gabriel l'étudie et vous répond avec un prix et un délai sous 48 heures ouvrables.`
+        ],
+        sections,
+        note: 'Une précision à ajouter ? Répondez simplement à cet e-mail, Gabriel vous lira.'
+      })
     })
   ])
 }

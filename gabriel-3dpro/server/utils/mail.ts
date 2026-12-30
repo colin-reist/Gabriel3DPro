@@ -1,5 +1,5 @@
 import { createTransport } from 'nodemailer'
-import type { Transporter } from 'nodemailer'
+import type { SendMailOptions, Transporter } from 'nodemailer'
 
 // Envoi d'e-mails par SMTP (boîte Infomaniak ou autre), réglé par les variables NUXT_SMTP_… du .env.
 // Tant que le SMTP n'est pas configuré, les e-mails sont simplement écrits dans la console :
@@ -27,6 +27,8 @@ export interface Mail {
   to: string
   subject: string
   text: string
+  html?: string
+  attachments?: SendMailOptions['attachments']
   replyTo?: string
 }
 

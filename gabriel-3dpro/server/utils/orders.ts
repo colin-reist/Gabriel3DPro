@@ -80,37 +80,61 @@ export async function createOrder(customer: CheckoutData, quote: Quote) {
 export async function notifyNewOrder(event: H3Event, orderId: number, pickupAddress: string) {
   const order = await getOrder(orderId)
   const name = `${order.firstName} ${order.lastName}`
+  const total = formatPrice(order.total)
 
   // Le matériau et la finition servent à Gabriel pour l'impression, le client ne voit que le coloris
-  const details = (forShop: boolean) => [
-    ...order.items.map((i) => {
-      const options = (forShop ? [i.material, i.finish, i.color] : [i.color]).filter(Boolean).join(', ')
-      return `- ${i.quantity} × ${i.name}${options ? ` (${options})` : ''} : ${formatPrice(i.total)}`
-    }),
-    '',
-    `Sous-total : ${formatPrice(order.subtotal)}`,
-    `${DELIVERY_LABELS[order.deliveryMode]} : ${order.shipping ? formatPrice(order.shipping) : 'gratuit'}`,
-    `Total : ${formatPrice(order.total)}`,
-    '',
-    order.deliveryMode === 'pickup'
-      ? `Retrait sur place : ${pickupAddress || 'adresse communiquée par e-mail'}`
-      : `Livraison :\n${name}\n${order.street}\n${order.country}-${order.zip} ${order.city}`,
-    order.notes ? `\nRemarque : ${order.notes}` : null
-  ].filter(line => line !== null).join('\n')
+  const items = (forShop: boolean) => order.items.map(i => ({
+    label: `${i.quantity} × ${i.name}`,
+    detail: (forShop ? [i.material, i.finish, i.color] : [i.color]).filter(Boolean).join(', ') || undefined,
+    value: formatPrice(i.total)
+  }))
+  const totals = [
+    { label: 'Sous-total', value: formatPrice(order.subtotal) },
+    { label: DELIVERY_LABELS[order.deliveryMode], value: order.shipping ? formatPrice(order.shipping) : 'gratuit' },
+    { label: 'Total', value: total, strong: true }
+  ]
+  const delivery = order.deliveryMode === 'pickup'
+    ? { title: 'Retrait sur place', text: pickupAddress || 'Adresse communiquée par e-mail' }
+    : { title: 'Livraison', text: `${name}\n${order.street}\n${order.country}-${order.zip} ${order.city}` }
+  const notes = (title: string) => order.notes ? [{ title, text: order.notes }] : []
 
   const gabriel = await shopEmail()
   await Promise.all([
     sendMail({
       to: gabriel,
       replyTo: order.email,
-      subject: `Nouvelle commande n° ${orderId} – ${name} – ${formatPrice(order.total)}`,
-      text: `Client : ${name}\nE-mail : ${order.email}${order.phone ? `\nTéléphone : ${order.phone}` : ''}\n\n${details(true)}\n\nLe client attend les informations de paiement (TWINT ou facture).\n\n${adminLink(event, `/admin/commandes/${orderId}`, 'Commandes')}\n\nRépondre à cet e-mail écrit directement au client.`
+      subject: `Nouvelle commande n° ${orderId} – ${name} – ${total}`,
+      ...renderMail({
+        preview: `${name}, ${total}`,
+        title: `Nouvelle commande n° ${orderId}`,
+        intro: [`${name} attend les informations de paiement (TWINT ou facture).`],
+        items: items(true),
+        totals,
+        sections: [
+          delivery,
+          ...notes('Remarque du client'),
+          { title: 'Client', rows: contactRows(name, order.email, order.phone) }
+        ],
+        action: adminAction(event, `/admin/commandes/${orderId}`, 'Ouvrir la commande', 'Commandes'),
+        note: 'Si vous répondez à cet e-mail, votre message part directement au client.'
+      })
     }),
     sendMail({
       to: order.email,
       replyTo: gabriel,
       subject: `Votre commande n° ${orderId} est bien arrivée`,
-      text: `Bonjour ${name},\n\nMerci pour votre commande n° ${orderId}. Gabriel vous envoie les informations de paiement (TWINT ou facture) par e-mail.\n\n${details(false)}\n\nGabriel Ferrara 3DPro`
+      ...renderMail({
+        preview: `Total : ${total}. Gabriel vous envoie les informations de paiement par e-mail.`,
+        title: `Merci pour votre commande n° ${orderId}`,
+        intro: [
+          `Bonjour ${name},`,
+          'Vous n\'avez rien à payer pour l\'instant : Gabriel vous envoie les informations de paiement (TWINT ou facture) par e-mail.'
+        ],
+        items: items(false),
+        totals,
+        sections: [delivery, ...notes('Votre remarque')],
+        note: 'Une question ? Répondez simplement à cet e-mail, Gabriel vous lira.'
+      })
     })
   ])
 }
