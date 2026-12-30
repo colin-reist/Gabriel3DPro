@@ -10,14 +10,6 @@ const links = [
   { label: 'À propos', to: '/a-propos' }
 ]
 
-// Sélecteur de langue : branché sur @nuxtjs/i18n plus tard
-const languages: DropdownMenuItem[] = [
-  { label: 'Français' },
-  { label: 'Deutsch' },
-  { label: 'Italiano' },
-  { label: 'English' }
-]
-
 const mobileMenu: DropdownMenuItem[] = links.map(l => ({ label: l.label, to: l.to }))
 </script>
 
@@ -50,19 +42,6 @@ const mobileMenu: DropdownMenuItem[] = links.map(l => ({ label: l.label, to: l.t
       </nav>
 
       <div class="ml-auto flex items-center gap-1.5 sm:gap-2 md:ml-0">
-        <!-- Masqué sur téléphone tant que les traductions n'existent pas : la place sert au menu et au panier -->
-        <UDropdownMenu :items="languages">
-          <UButton
-            label="FR"
-            trailing-icon="i-lucide-chevron-down"
-            color="neutral"
-            variant="outline"
-            size="lg"
-            aria-label="Langue : français"
-            class="hidden md:inline-flex"
-          />
-        </UDropdownMenu>
-
         <UChip
           :text="count"
           :show="count > 0"

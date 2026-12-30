@@ -59,7 +59,7 @@ const links = [
       </div>
     </div>
     <div class="mx-auto max-w-(--ui-container) border-t border-(--ui-color-neutral-700) px-4 pt-4 pb-7 text-sm text-(--ui-color-neutral-400) sm:px-8">
-      Français · Deutsch · Italiano · English
+      © Gabriel Ferrara 3DPro
     </div>
   </footer>
 </template>
